@@ -36,8 +36,7 @@ import Link from "next/link";
 import { API_BASE_URL, API_ENDPOINTS } from "@/lib/api-config";
 
 const ShareSheet = dynamic(
-  () => import('./share-sheet').then((m) => ({ default: m.ShareSheet })),
-  { ssr: false }
+  () => import('./share-sheet').then((m) => m.ShareSheet)
 );
 
 interface EmojiDetailContainerProps {
