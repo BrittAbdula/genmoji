@@ -1,0 +1,115 @@
+"use client";
+
+import { useEffect, useId, useState } from 'react';
+import { Camera } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { shrinkPhoto } from './api';
+import { errorText, type DuoCopy } from './copy';
+
+interface PhotoFormProps {
+  copy: DuoCopy;
+  submitLabel: string;
+  note?: string;
+  onSubmit: (photo: Blob, name: string) => Promise<void>;
+}
+
+export function PhotoForm({ copy, submitLabel, note, onSubmit }: PhotoFormProps) {
+  const id = useId();
+  const [photo, setPhoto] = useState<Blob | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+  const [name, setName] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!photo) return;
+    const url = URL.createObjectURL(photo);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [photo]);
+
+  const choose = async (file?: File) => {
+    if (!file) return;
+    setError(null);
+    try {
+      setPhoto(await shrinkPhoto(file));
+    } catch {
+      setError(copy.errors.bad_photo);
+    }
+  };
+
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!photo || busy) return;
+    if (!name.trim()) return setError(copy.errors.name_required);
+    setBusy(true);
+    setError(null);
+    try {
+      await onSubmit(photo, name.trim());
+    } catch (e) {
+      setError(errorText(copy, e));
+      setBusy(false);
+    }
+  };
+
+  return (
+    <form onSubmit={submit} className="mx-auto flex w-full max-w-xs flex-col items-center gap-5">
+      <label
+        htmlFor={`${id}-photo`}
+        className="group relative grid size-40 cursor-pointer place-items-center overflow-hidden rounded-full border-2 border-dashed border-primary/40 bg-primary/5 dark:border-violet-300/50 dark:bg-primary/15 text-center transition-colors focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background hover:border-primary"
+      >
+        <input
+          id={`${id}-photo`}
+          type="file"
+          accept="image/*"
+          className="sr-only"
+          disabled={busy}
+          onChange={(e) => {
+            choose(e.target.files?.[0]);
+            e.target.value = '';
+          }}
+        />
+        {preview ? (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={preview} alt="" className="size-full object-cover" />
+            <span className="absolute inset-x-0 bottom-0 bg-black/55 pb-3 pt-1.5 text-xs font-medium text-white">{copy.changePhoto}</span>
+          </>
+        ) : (
+          <span className="flex flex-col items-center gap-2 px-6 text-sm font-medium text-primary dark:text-violet-300">
+            <Camera className="size-7" aria-hidden />
+            {copy.pickPhoto}
+          </span>
+        )}
+      </label>
+
+      <div className="w-full space-y-1.5">
+        <label htmlFor={`${id}-name`} className="text-sm font-medium">{copy.nameLabel}</label>
+        {/* 16px text keeps iOS Safari from zooming in on focus. */}
+        <Input
+          id={`${id}-name`}
+          value={name}
+          maxLength={20}
+          autoComplete="given-name"
+          placeholder={copy.namePlaceholder}
+          disabled={busy}
+          onChange={(e) => setName(e.target.value)}
+          className="h-11 text-base"
+        />
+      </div>
+
+      <div className="w-full space-y-2">
+        <Button type="submit" className="h-12 w-full text-base text-white" disabled={!photo || busy}>
+          {busy ? copy.sending : submitLabel}
+        </Button>
+        <p role="alert" className="min-h-5 text-center text-sm text-destructive">{error}</p>
+      </div>
+
+      <p className="text-center text-xs leading-relaxed text-muted-foreground">
+        {note && <>{note}<br /></>}
+        {copy.privacy}
+      </p>
+    </form>
+  );
+}

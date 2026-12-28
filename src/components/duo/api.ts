@@ -1,0 +1,135 @@
+import { API_BASE_URL } from '@/lib/api-config';
+
+export const DUO_API_URL = process.env.NEXT_PUBLIC_DUO_API_URL || API_BASE_URL;
+
+export type Role = 'host' | 'guest';
+export type Who = Role | 'duo';
+export type ImageStatus = 'drawing' | 'done' | 'failed';
+
+export interface Picture {
+  status: ImageStatus;
+  file: string | null;
+  /** The drawing with its background still on, while the background is being removed. */
+  preview: string | null;
+}
+
+export interface Board {
+  code: string;
+  me: Role;
+  members: { role: Role; name: string; avatar: Picture }[];
+  emojis: { key: string; char: string }[];
+  images: (Picture & { who: Who; emoji: string })[];
+  left: number;
+}
+
+export interface Invite {
+  name: string;
+  full: boolean;
+  avatar: string | null;
+  samples: string[];
+}
+
+export class DuoApiError extends Error {}
+
+export const imageUrl = (file: string) => `${DUO_API_URL}/duo/img/${file}`;
+
+/** Best version of a picture that can be shown right now. */
+export const pictureSrc = (picture?: Picture) => picture?.preview ?? (picture?.file ? imageUrl(picture.file) : null);
+
+async function request<T>(path: string, init: RequestInit = {}, token?: string): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(`${DUO_API_URL}/duo${path}`, {
+      ...init,
+      cache: 'no-store',
+      headers: { ...init.headers, ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    });
+  } catch {
+    throw new DuoApiError('offline');
+  }
+  const body = await res.json().catch(() => null);
+  if (!res.ok || !body?.success) throw new DuoApiError(body?.error || 'server_error');
+  return body as T;
+}
+
+const json = (data: unknown): RequestInit => ({
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify(data),
+});
+
+function photoForm(photo: Blob, name = ''): RequestInit {
+  const form = new FormData();
+  form.append('photo', photo, 'photo.jpg');
+  form.append('name', name);
+  return { method: 'POST', body: form };
+}
+
+export const createRoom = (photo: Blob, name: string) =>
+  request<{ code: string; token: string }>('/rooms', photoForm(photo, name));
+
+export const joinRoom = (code: string, photo: Blob, name: string) =>
+  request<{ token: string }>(`/rooms/${code}/join`, photoForm(photo, name));
+
+export const getInvite = (code: string, opened = false) =>
+  request<{ invite: Invite }>(`/invite/${code}${opened ? '?opened=1' : ''}`).then((r) => r.invite);
+
+export const getBoard = (code: string, token: string) =>
+  request<{ board: Board }>(`/rooms/${code}`, {}, token).then((r) => r.board);
+
+export const cook = (code: string, token: string, who: Who, emoji: string, again: boolean) =>
+  request(`/rooms/${code}/cook`, json({ who, emoji, again }), token);
+
+export const replaceAvatar = (code: string, token: string, photo: Blob) =>
+  request(`/rooms/${code}/avatar`, photoForm(photo), token);
+
+export const deleteRoom = (code: string, token: string) => request(`/rooms/${code}`, { method: 'DELETE' }, token);
+
+/** Usage events decide whether the prototype lives, but must never get in the user's way. */
+export const track = (code: string, token: string, type: 'invite_shared' | 'saved') =>
+  void request(`/rooms/${code}/event`, json({ type }), token).catch(() => {});
+
+// ---------------------------------------------------------------------------
+// This device's rooms. The token is the only proof of membership: there is no login.
+// ---------------------------------------------------------------------------
+
+const KEY = 'duo:rooms';
+type Rooms = Record<string, { token: string; at: number }>;
+
+function readRooms(): Rooms {
+  try {
+    return JSON.parse(localStorage.getItem(KEY) || '{}');
+  } catch {
+    return {};
+  }
+}
+
+export const getToken = (code: string): string | null => readRooms()[code]?.token ?? null;
+
+export function saveToken(code: string, token: string): void {
+  localStorage.setItem(KEY, JSON.stringify({ ...readRooms(), [code]: { token, at: Date.now() } }));
+}
+
+export function forgetRoom(code: string): void {
+  const rooms = readRooms();
+  delete rooms[code];
+  localStorage.setItem(KEY, JSON.stringify(rooms));
+}
+
+export function latestRoom(): string | null {
+  return Object.entries(readRooms()).sort((a, b) => b[1].at - a[1].at)[0]?.[0] ?? null;
+}
+
+/** Shrinks a photo in the browser so uploads stay quick on mobile data. */
+export async function shrinkPhoto(file: File, maxSide = 1024): Promise<Blob> {
+  const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  return new Promise((resolve, reject) =>
+    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('encode failed'))), 'image/jpeg', 0.88)
+  );
+}
