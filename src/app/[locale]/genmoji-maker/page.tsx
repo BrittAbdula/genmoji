@@ -143,7 +143,7 @@ export default async function GenmojiMakerPage(props: Props) {
       </section>
       
       {/* CTA Section */}
-      <CTA />
+      <CTA href="#" />
     </main>
   );
 } 
