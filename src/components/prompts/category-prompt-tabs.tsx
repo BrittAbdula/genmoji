@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
 import { API_BASE_URL } from '@/lib/api-config';
+import { filterSfw } from '@/lib/sfw-filter';
 
 interface PromptItem {
   prompt: string;
@@ -44,11 +45,14 @@ export function CategoryPromptTabs({ locale }: CategoryPromptTabsProps) {
   useEffect(() => {
     async function fetchCategories() {
       try {
-        const res = await fetch(`${API_BASE_URL}/genmoji/prompts/by-category?limit=8`);
+        const res = await fetch(`${API_BASE_URL}/genmoji/prompts/by-category?limit=20`);
         const data = await res.json();
-        if (data.success && data.data.length > 0) {
-          setCategories(data.data);
-          setActiveTab(data.data[0].category);
+        if (data.success) {
+          const safe = (data.data as CategoryPrompts[])
+            .map((cat) => ({ ...cat, prompts: filterSfw(cat.prompts).slice(0, 8) }))
+            .filter((cat) => cat.prompts.length > 0);
+          setCategories(safe);
+          setActiveTab(safe[0]?.category ?? '');
         }
       } catch (error) {
         console.error('Failed to fetch category prompts:', error);

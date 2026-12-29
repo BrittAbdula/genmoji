@@ -3,18 +3,22 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Emoji } from "@/types/emoji";
 import { getEmojis } from "@/lib/api";
+import { filterSfw } from "@/lib/sfw-filter";
 import EmojiContainer from "@/components/emoji-container";
 import { Link } from "@/i18n/routing";
 import { useInView } from "react-intersection-observer";
 
 interface PromptsCategoryClientProps {
   initialEmojis: Emoji[];
+  /** How many rows the server fetched before filtering; paging continues from here. */
+  initialOffset: number;
   category: string;
   locale: string;
 }
 
 export default function PromptsCategoryClient({
   initialEmojis,
+  initialOffset,
   category,
   locale,
 }: PromptsCategoryClientProps) {
@@ -27,10 +31,8 @@ export default function PromptsCategoryClient({
   }, [category]);
 
   const [emojis, setEmojis] = useState<Emoji[]>(initialEmojis || []);
-  const [offset, setOffset] = useState<number>(initialEmojis?.length || 0);
-  const [hasMore, setHasMore] = useState<boolean>(
-    (initialEmojis?.length || 0) >= INITIAL_LIMIT
-  );
+  const [offset, setOffset] = useState<number>(initialOffset);
+  const [hasMore, setHasMore] = useState<boolean>(initialOffset >= INITIAL_LIMIT);
   const [isLoading, setIsLoading] = useState(false);
   const [loadCount, setLoadCount] = useState(0);
 
@@ -42,11 +44,11 @@ export default function PromptsCategoryClient({
 
   useEffect(() => {
     setEmojis(initialEmojis || []);
-    setOffset(initialEmojis?.length || 0);
-    setHasMore((initialEmojis?.length || 0) >= INITIAL_LIMIT);
+    setOffset(initialOffset);
+    setHasMore(initialOffset >= INITIAL_LIMIT);
     setIsLoading(false);
     setLoadCount(0);
-  }, [initialEmojis, category, locale]);
+  }, [initialEmojis, initialOffset, category, locale]);
 
   const handleLoadMore = useCallback(async () => {
     if (isLoading || !hasMore) return;
@@ -58,7 +60,7 @@ export default function PromptsCategoryClient({
         isIndexable: true,
       });
 
-      setEmojis((prev) => [...prev, ...(nextEmojis || [])]);
+      setEmojis((prev) => [...prev, ...filterSfw(nextEmojis)]);
       setOffset((prev) => prev + (nextEmojis?.length || 0));
       setHasMore((nextEmojis?.length || 0) === LOAD_LIMIT);
     } catch (error) {

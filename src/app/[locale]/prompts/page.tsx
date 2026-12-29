@@ -8,6 +8,12 @@ import { KeywordCloud } from '@/components/prompts/keyword-cloud';
 import { FAQ } from '@/components/sections/faq';
 import { API_BASE_URL } from '@/lib/api-config';
 import { buildAlternates } from '@/lib/seo';
+import {
+  KEYWORDS_ENDPOINT,
+  TRENDING_ENDPOINT,
+  selectKeywords,
+  selectTrending,
+} from '@/lib/prompts';
 
 export const runtime = 'edge';
 
@@ -22,8 +28,8 @@ async function getPromptsData() {
   
   try {
     const [keywordsRes, trendingRes] = await Promise.all([
-      fetch(`${API_BASE_URL}/genmoji/prompts/keywords?limit=40`, { next: { revalidate: 3600 } }),
-      fetch(`${API_BASE_URL}/genmoji/prompts/trending?limit=12`, { next: { revalidate: 3600 } }),
+      fetch(`${API_BASE_URL}${KEYWORDS_ENDPOINT}`, { next: { revalidate: 3600 } }),
+      fetch(`${API_BASE_URL}${TRENDING_ENDPOINT}`, { next: { revalidate: 3600 } }),
     ]);
     
     const [keywordsData, trendingData] = await Promise.all([
@@ -32,8 +38,8 @@ async function getPromptsData() {
     ]);
     
     return {
-      keywords: keywordsData.success ? keywordsData.data : [],
-      trending: trendingData.success ? trendingData.data : [],
+      keywords: keywordsData.success ? selectKeywords(keywordsData.data) : [],
+      trending: trendingData.success ? selectTrending(trendingData.data) : [],
     };
   } catch (e) {
     console.error('Failed to prefetch prompts data:', e);

@@ -4,11 +4,7 @@ import { useState, useEffect } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { API_BASE_URL } from '@/lib/api-config';
-
-interface Keyword {
-  keyword: string;
-  count: number;
-}
+import { KEYWORDS_ENDPOINT, selectKeywords, type Keyword } from '@/lib/prompts';
 
 interface KeywordCloudProps {
   locale: string;
@@ -25,10 +21,10 @@ export function KeywordCloud({ locale, initialKeywords }: KeywordCloudProps) {
     
     async function fetchKeywords() {
       try {
-        const res = await fetch(`${API_BASE_URL}/genmoji/prompts/keywords?limit=40`);
+        const res = await fetch(`${API_BASE_URL}${KEYWORDS_ENDPOINT}`);
         const data = await res.json();
         if (data.success) {
-          setKeywords(data.data);
+          setKeywords(selectKeywords(data.data));
         }
       } catch (error) {
         console.error('Failed to fetch keywords:', error);

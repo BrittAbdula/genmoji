@@ -8,6 +8,7 @@ import { CategoryNav } from '@/components/prompts/category-nav';
 import { CATEGORY_LABELS } from '@/lib/categories';
 import { CTA } from '@/components/sections/cta';
 import { buildAlternates } from '@/lib/seo';
+import { filterSfw } from '@/lib/sfw-filter';
 import PromptsCategoryClient from './client';
 
 export const runtime = 'edge';
@@ -91,7 +92,12 @@ export default async function CategoryPage(props: Props) {
         <CategoryNav activeCategory={category} />
       </div>
 
-      <PromptsCategoryClient initialEmojis={emojis} category={category} locale={locale} />
+      <PromptsCategoryClient
+        initialEmojis={filterSfw(emojis)}
+        initialOffset={emojis.length}
+        category={category}
+        locale={locale}
+      />
       
       <div className="mt-20">
         <CTA />

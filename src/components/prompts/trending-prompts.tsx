@@ -5,14 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Skeleton } from '@/components/ui/skeleton';
 import { API_BASE_URL } from '@/lib/api-config';
-
-interface TrendingPrompt {
-  prompt: string;
-  slug: string;
-  image_url: string;
-  action_count: number;
-  model?: string;
-}
+import { TRENDING_ENDPOINT, selectTrending, type TrendingPrompt } from '@/lib/prompts';
 
 interface TrendingPromptsProps {
   locale: string;
@@ -29,10 +22,10 @@ export function TrendingPrompts({ locale, initialPrompts }: TrendingPromptsProps
     
     async function fetchTrending() {
       try {
-        const res = await fetch(`${API_BASE_URL}/genmoji/prompts/trending?limit=12`);
+        const res = await fetch(`${API_BASE_URL}${TRENDING_ENDPOINT}`);
         const data = await res.json();
         if (data.success) {
-          setPrompts(data.data);
+          setPrompts(selectTrending(data.data));
         }
       } catch (error) {
         console.error('Failed to fetch trending prompts:', error);
