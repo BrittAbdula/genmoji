@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useLocale } from 'next-intl';
 import { Link } from '@/i18n/routing';
+import { Button } from '@/components/ui/button';
 import { DuoBoard } from './duo-board';
 import { PhotoForm } from './photo-form';
 import { forgetRoom, getInvite, getToken, imageUrl, joinRoom, saveToken, type Invite } from './api';
@@ -36,7 +37,7 @@ export function DuoRoom({ code }: { code: string }) {
     return (
       <main className="mx-auto flex max-w-lg flex-col items-center gap-4 px-4 py-24 text-center">
         <p className="text-lg font-medium">{error ?? copy.inviteFull}</p>
-        <Link href="/duo" className="font-medium text-primary dark:text-violet-300 underline-offset-4 hover:underline">{copy.startOwn}</Link>
+        <Button asChild variant="ink" className="h-12 px-7 text-base"><Link href="/duo">{copy.startOwn}</Link></Button>
       </main>
     );
   }
@@ -44,28 +45,39 @@ export function DuoRoom({ code }: { code: string }) {
   if (!invite) return <main className="min-h-[70vh]" aria-busy="true" />;
 
   return (
-    <main className="mx-auto max-w-lg px-4 pb-16 pt-6 md:pt-12">
-      <header className="mb-7 text-center">
-        <div className="mb-4 flex items-end justify-center">
-          {/* The host's own emoji are the invitation: they show what you are about to become. */}
-          {[...(invite.avatar ? [invite.avatar] : []), ...invite.samples].map((file, i) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img key={file} src={imageUrl(file)} alt="" className={i === 0 ? 'size-24 object-contain' : '-ml-2 size-20 object-contain'} />
-          ))}
-        </div>
-        <h1 className="text-balance text-2xl font-bold tracking-tight md:text-3xl">{copy.inviteTitle(invite.name)}</h1>
-        <p className="mt-2 text-pretty text-muted-foreground">{copy.inviteBody}</p>
+    <main className="bg-brand-sky px-4 pb-16 pt-6 text-ink md:pt-12">
+      <header className="mx-auto mb-6 max-w-lg text-center">
+        <h1 className="text-balance font-display text-[1.75rem] font-semibold leading-tight md:text-4xl">{copy.inviteTitle(invite.name)}</h1>
+        <p className="mt-2 text-pretty text-lg">{copy.inviteBody}</p>
       </header>
       <PhotoForm
         copy={copy}
         submitLabel={copy.join}
         note={copy.joinConsent}
+        beside={invite.avatar && (
+          <span className="-mr-4 grid size-40 shrink-0 place-items-center overflow-hidden rounded-full bg-background">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={imageUrl(invite.avatar)} alt={invite.name} className="size-full object-contain p-2" />
+          </span>
+        )}
         onSubmit={async (photo, name) => {
           const joined = await joinRoom(code, photo, name);
           saveToken(code, joined.token);
           setToken(joined.token);
         }}
       />
+      {invite.samples.length > 0 && (
+        // What the host could make alone, next to the moving pairs a friend unlocks.
+        <section className="mx-auto mt-8 max-w-xs rounded-[2rem] bg-background p-5 text-center">
+          <div className="grid grid-cols-3 gap-2">
+            {invite.samples.map((file) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={file} src={imageUrl(file)} alt="" className="aspect-square w-full object-contain" />
+            ))}
+          </div>
+          <p className="mt-3 text-sm font-semibold">{copy.aloneStill(invite.name)}</p>
+        </section>
+      )}
     </main>
   );
 }

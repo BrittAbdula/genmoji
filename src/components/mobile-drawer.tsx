@@ -1,4 +1,5 @@
-import { Icons } from "@/components/icons";
+import { LogoMark } from "@/components/logo";
+import { getHomeCopy } from "@/components/home/copy";
 import { buttonVariants } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import {
@@ -12,10 +13,9 @@ import {
 import { cn } from "@/lib/utils";
 import { Link, usePathname } from '@/i18n/routing';
 import { IoMenuSharp } from "react-icons/io5";
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { LanguageSwitcher } from "@/components/language-switcher";
 import React, { useState, useEffect } from 'react';
-import { AuroraText } from "@/components/ui/aurora-text";
 import { ChevronRight, Wand2, User, Heart, Crown, CreditCard } from "lucide-react";
 import { getSubscriptionStatus } from "@/lib/api";
 import { LoginDialog } from "@/components/login-dialog";
@@ -52,6 +52,7 @@ export function MobileDrawer() {
   const t = useTranslations();
   const nav = useTranslations('common.navigation');
   const authT = useTranslations('auth');
+  const home = getHomeCopy(useLocale());
   const { isLoggedIn, user, logout, checkAuth, token } = useAuthStore();
   const isActive = (path: string) => pathname === path;
   const [open, setOpen] = useState(false);
@@ -135,11 +136,10 @@ export function MobileDrawer() {
               href="/"
               onClick={handleLinkClick}
               title={t('common.name')}
-              className="relative flex items-center space-x-2"
+              className="group flex items-center gap-2.5"
             >
-              <img src="/logo.png" alt={t('common.name')} width="40" height="40"/>
-              <AuroraText>{t('common.name').split(' ')[0]}</AuroraText>{" "}
-                <span className="text-muted-foreground">{t('common.name').split(' ')[1]}</span>
+              <LogoMark className="size-10" />
+              <span className="font-display text-lg font-semibold">{t('common.name')}</span>
             </Link>
             <div className="flex items-center gap-2">
               <LanguageSwitcher />
@@ -158,6 +158,17 @@ export function MobileDrawer() {
             )}
           >
             {nav('home')}
+          </Link>
+
+          <Link
+            href="/duo"
+            onClick={handleLinkClick}
+            className={cn(
+              "text-sm font-medium transition-colors hover:text-foreground px-2 py-1.5 rounded-sm",
+              pathname.startsWith('/duo') ? "text-foreground bg-accent" : "text-muted-foreground"
+            )}
+          >
+            {home.nav}
           </Link>
 
           {/* Prompts 子菜单 */}

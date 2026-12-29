@@ -19,6 +19,13 @@ const config = {
     },
     extend: {
       colors: {
+        "brand-sky": "hsl(var(--sky))",
+        "brand-soft": "hsl(var(--sky-soft))",
+        "brand-sun": "hsl(var(--sun))",
+        /** Always dark, for text and buttons on the yellow band. */
+        coal: "hsl(var(--coal))",
+        ink: "hsl(var(--ink))",
+        paper: "hsl(var(--paper))",
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
@@ -52,6 +59,9 @@ const config = {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+      },
+      fontFamily: {
+        display: ["var(--font-display)", "system-ui", "sans-serif"],
       },
       borderRadius: {
         lg: "var(--radius)",

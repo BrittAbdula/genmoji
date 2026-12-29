@@ -7,9 +7,10 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
-import { deleteRoom, pictureSrc, replaceAvatar, shrinkPhoto, track, type Picture, type Who } from './api';
+import { deleteRoom, isMoving, pictureSrc, replaceAvatar, shrinkPhoto, track, type Picture, type Who } from './api';
 import { errorText, type DuoCopy } from './copy';
 import { EmojiDialog } from './emoji-dialog';
+import { MovingPicture } from './moving-picture';
 import { useBoard } from './use-board';
 
 interface DuoBoardProps {
@@ -119,24 +120,24 @@ export function DuoBoard({ code, token, copy, onLeave }: DuoBoardProps) {
 
   return (
     <MotionConfig reducedMotion="user">
-      <main className="mx-auto max-w-xl px-3 pb-12 pt-4 md:pt-10">
+      <main className="pb-12">
         <Tabs value={who} onValueChange={(v) => setTab(v as Who)}>
-          <TabsList className="grid h-auto w-full grid-cols-3 gap-1 rounded-2xl p-1.5">
+          <div className="bg-brand-sky px-3 pb-4 pt-1 md:pt-5">
+          <TabsList className="mx-auto grid h-auto w-full max-w-xl grid-cols-3 gap-1.5 bg-transparent p-0 text-ink">
             <PersonTab value="host" label={host?.name ?? ''} pictures={[host?.avatar]} />
             <PersonTab value="guest" label={guest?.name ?? copy.waitingFriend} pictures={[guest?.avatar]} empty={!guest} />
             <PersonTab value="duo" label={copy.both} pictures={[host?.avatar, guest?.avatar]} locked={!guest} />
           </TabsList>
+          </div>
 
-          <TabsContent value={who} className="mt-4">
+          <TabsContent value={who} className="mx-auto mt-4 max-w-xl px-3">
             {locked ? (
-              <section className="flex flex-col items-center px-4 py-10 text-center">
-                <div className="mb-5 flex items-center" aria-hidden>
-                  <Avatar picture={host?.avatar} className="size-24" />
-                  <span className="-ml-4 grid size-24 place-items-center rounded-full border-2 border-dashed border-primary/50 bg-background text-primary dark:text-violet-300">
-                    <Plus className="size-7" />
-                  </span>
-                </div>
-                <h2 className="text-xl font-bold">{copy.lockedTitle}</h2>
+              <section className="flex flex-col items-center px-4 py-4 text-center">
+                <figure className="mb-5">
+                  <MovingPicture src="/home/duo-cake.webp" alt={copy.example} className="size-52 object-contain" />
+                  <figcaption className="text-xs text-muted-foreground">{copy.example}</figcaption>
+                </figure>
+                <h2 className="font-display text-2xl font-semibold">{copy.lockedTitle}</h2>
                 <p className="mt-2 max-w-xs text-pretty text-muted-foreground">{copy.lockedBody}</p>
                 <InviteButtons copy={copy} onInvite={invite} onCopy={copyLink} className="mt-6" />
               </section>
@@ -145,12 +146,12 @@ export function DuoBoard({ code, token, copy, onLeave }: DuoBoardProps) {
                 <p className="mb-3 min-h-6 text-center text-sm text-muted-foreground" role="status">{status}</p>
                 {!ready && friend && pictureSrc(friend.avatar) && (
                   <div className="mb-4 text-center">
-                    <Button className="rounded-full text-white" onClick={() => setTab(friend.role)}>{copy.playMeanwhile(friend.name)}</Button>
+                    <Button variant="ink" onClick={() => setTab(friend.role)}>{copy.playMeanwhile(friend.name)}</Button>
                   </div>
                 )}
                 {/* Waiting for the avatar is the best moment to invite: there is nothing else to do. */}
                 {!ready && !guest && inviteBlock}
-                <div className="grid grid-cols-5 gap-2 sm:grid-cols-6">
+                <div className={cn('grid gap-2', who === 'duo' ? 'grid-cols-4 sm:grid-cols-5' : 'grid-cols-5 sm:grid-cols-6')}>
                   {board.emojis.map(({ key, char }) => {
                     const picture = board.images.find((i) => i.who === who && i.emoji === key);
                     return (
@@ -160,6 +161,7 @@ export function DuoBoard({ code, token, copy, onLeave }: DuoBoardProps) {
                         picture={picture}
                         disabled={!ready}
                         retryLabel={copy.retry}
+                        drawingLabel={who === 'duo' ? copy.drawingShort : undefined}
                         onClick={() =>
                           picture?.file ? setOpen({ who, emoji: key }) : attempt(() => cook(who, key))
                         }
@@ -194,7 +196,7 @@ export function DuoBoard({ code, token, copy, onLeave }: DuoBoardProps) {
               }).finally(() => setSendingPhoto(false));
             }}
           />
-          <Button variant={myAvatarFailed ? 'default' : 'ghost'} size="sm" disabled={sendingPhoto} onClick={() => photoInput.current?.click()}>
+          <Button variant={myAvatarFailed ? 'ink' : 'ghost'} size="sm" disabled={sendingPhoto} onClick={() => photoInput.current?.click()}>
             {sendingPhoto ? copy.sending : copy.changeAvatar}
           </Button>
           <Button variant="ghost" size="sm" onClick={() => setConfirmDelete(true)}>{copy.deleteRoom}</Button>
@@ -207,6 +209,8 @@ export function DuoBoard({ code, token, copy, onLeave }: DuoBoardProps) {
           copy={copy}
           char={board.emojis.find((e) => e.key === openPicture.emoji)?.char ?? ''}
           file={openPicture.file}
+          friend={friend?.name}
+          pair={openPicture.who === 'duo'}
           redrawing={openPicture.status === 'drawing'}
           canRedraw={board.left > 0}
           onRedraw={() => {
@@ -253,7 +257,7 @@ export function DuoBoard({ code, token, copy, onLeave }: DuoBoardProps) {
 function Avatar({ picture, className }: { picture?: Picture; className?: string }) {
   const src = pictureSrc(picture);
   return (
-    <span className={cn('block overflow-hidden rounded-full bg-primary/10', !src && picture?.status === 'drawing' && 'animate-pulse', className)}>
+    <span className={cn('block overflow-hidden rounded-full bg-background', !src && picture?.status === 'drawing' && 'animate-pulse', className)}>
       {src && (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={src} alt="" className="size-full object-cover" />
@@ -270,7 +274,7 @@ function PersonTab({ value, label, pictures, empty, locked }: {
   locked?: boolean;
 }) {
   return (
-    <TabsTrigger value={value} className="min-w-0 flex-col gap-1.5 rounded-xl px-2 py-2.5">
+    <TabsTrigger value={value} className="min-w-0 flex-col gap-1.5 rounded-3xl px-2 py-2.5 font-semibold data-[state=active]:bg-background data-[state=active]:shadow-none">
       <span className="flex h-12 items-center justify-center" aria-hidden>
         {empty || locked ? (
           <span className="grid size-12 place-items-center rounded-full border-2 border-dashed border-current opacity-60">
@@ -315,11 +319,12 @@ function useLoaded(src: string | null): string | null {
   return loaded;
 }
 
-function EmojiCell({ char, picture, disabled, retryLabel, onClick }: {
+function EmojiCell({ char, picture, disabled, retryLabel, drawingLabel, onClick }: {
   char: string;
   picture?: Picture;
   disabled: boolean;
   retryLabel: string;
+  drawingLabel?: string;
   onClick: () => void;
 }) {
   const drawing = picture?.status === 'drawing';
@@ -338,7 +343,7 @@ function EmojiCell({ char, picture, disabled, retryLabel, onClick }: {
       className={cn(
         'relative grid aspect-square select-none place-items-center overflow-hidden rounded-2xl outline-none transition-[background-color,transform] active:scale-95',
         'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
-        src ? 'bg-transparent hover:bg-primary/5' : 'bg-accent hover:bg-primary/15',
+        src ? 'bg-transparent hover:bg-brand-soft' : 'bg-brand-soft hover:bg-brand-sky',
         disabled && 'opacity-45',
       )}
     >
@@ -346,25 +351,32 @@ function EmojiCell({ char, picture, disabled, retryLabel, onClick }: {
         // Fills up over the usual drawing time and stops short, so it never claims to be finished.
         <motion.span
           aria-hidden
-          className="absolute inset-0 origin-bottom bg-primary/25"
+          className="absolute inset-0 origin-bottom bg-brand-sun"
           initial={{ scaleY: 0 }}
           animate={{ scaleY: 0.92 }}
           transition={{ duration: 35, ease: [0.2, 0.6, 0.35, 1] }}
         />
       )}
       {src ? (
-        <motion.img
+        <motion.span
           key={src}
-          src={src}
-          alt=""
-          draggable={false}
           initial={{ scale: 0.4, opacity: 0 }}
           animate={{ scale: 1, opacity: waiting ? 0.5 : 1 }}
           transition={{ type: 'spring', stiffness: 380, damping: 18 }}
-          className="relative size-full object-contain"
-        />
+          className="relative size-full"
+        >
+          {picture?.file && isMoving(picture.file) ? (
+            <MovingPicture src={src} alt="" className="size-full object-contain" />
+          ) : (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={src} alt="" draggable={false} className="size-full object-contain" />
+          )}
+        </motion.span>
       ) : (
         <span className={cn('relative text-[2rem] leading-none sm:text-4xl', waiting && 'animate-bounce', failed && 'opacity-40 grayscale')}>{char}</span>
+      )}
+      {waiting && drawingLabel && (
+        <span className="absolute inset-x-0 bottom-1.5 text-center text-[11px] font-semibold leading-none text-coal">{drawingLabel}</span>
       )}
       {failed && <RotateCcw className="absolute size-6 text-foreground" aria-hidden />}
     </button>
@@ -379,8 +391,8 @@ function InviteButtons({ copy, onInvite, onCopy, className }: {
 }) {
   return (
     <div className={cn('flex flex-wrap justify-center gap-2', className)}>
-      <Button className="h-12 rounded-full px-7 text-base text-white" onClick={onInvite}><Send aria-hidden />{copy.invite}</Button>
-      <Button variant="outline" className="h-12 rounded-full px-5" onClick={onCopy}><Link2 aria-hidden />{copy.copyLink}</Button>
+      <Button variant="ink" className="h-12 px-7 text-base" onClick={onInvite}><Send aria-hidden />{copy.invite}</Button>
+      <Button variant="ink-outline" className="h-12 px-5" onClick={onCopy}><Link2 aria-hidden />{copy.copyLink}</Button>
     </div>
   );
 }

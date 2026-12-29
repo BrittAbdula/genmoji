@@ -5,6 +5,7 @@ import { useLocale } from 'next-intl';
 import { Link, useRouter } from '@/i18n/routing';
 import { createRoom, latestRoom, saveToken } from './api';
 import { getCopy } from './copy';
+import { MovingPicture } from './moving-picture';
 import { PhotoForm } from './photo-form';
 
 export function DuoStart() {
@@ -15,12 +16,14 @@ export function DuoStart() {
   useEffect(() => setLastRoom(latestRoom()), []);
 
   return (
-    <main className="mx-auto max-w-lg px-4 pb-16 pt-8 md:pt-14">
-      <header className="mb-8 text-center">
-        <h1 className="text-balance text-3xl font-bold tracking-tight md:text-4xl">{copy.startTitle}</h1>
-        <p className="mx-auto mt-3 max-w-sm text-pretty text-muted-foreground">{copy.startBody}</p>
+    <main className="bg-brand-sky text-ink">
+      <div className="mx-auto grid max-w-lg gap-6 px-4 pb-14 pt-6 md:max-w-4xl md:grid-cols-2 md:items-center md:gap-12 md:pb-20 md:pt-12">
+      <header className="text-center md:text-left">
+        <h1 className="text-balance font-display text-[2rem] font-semibold leading-tight md:text-5xl">{copy.startTitle}</h1>
+        <p className="mx-auto mt-3 max-w-sm text-pretty text-lg md:mx-0">{copy.startBody}</p>
+        <MovingPicture src="/home/duo-dino.webp" alt={copy.example} className="mx-auto mt-4 size-44 object-contain md:mx-0 md:size-72" />
         {lastRoom && (
-          <Link href={`/duo/${lastRoom}`} className="mt-3 inline-block text-sm font-medium text-primary dark:text-violet-300 underline-offset-4 hover:underline">
+          <Link href={`/duo/${lastRoom}`} className="mt-3 inline-block font-semibold underline underline-offset-4">
             {copy.resume}
           </Link>
         )}
@@ -34,6 +37,7 @@ export function DuoStart() {
           router.push(`/duo/${code}`);
         }}
       />
+      </div>
     </main>
   );
 }

@@ -1,4 +1,4 @@
-import { Icons } from "@/components/icons";
+import { LogoMark } from "@/components/logo";
 import {
   InstagramLogoIcon,
   LinkedInLogoIcon,
@@ -46,13 +46,12 @@ export function Footer() {
   ];
 
   return (
-    <footer className="flex flex-col gap-y-5 rounded-lg px-7 py-5 md:px-10 container">
+    <footer className="bg-brand-sky text-ink">
+      <div className="mx-auto flex max-w-[1240px] flex-col gap-y-5 px-4 py-6 sm:px-6 lg:px-12">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-x-2">
-          <Icons.logo className="h-5 w-5" />
-          <h2 className="text-lg font-bold text-foreground">
-            {common('name')}
-          </h2>
+        <div className="group flex items-center gap-x-2">
+          <LogoMark className="size-7" />
+          <p className="font-display text-lg font-semibold">{common('name')}</p>
         </div>
 
         <div className="flex gap-x-2">
@@ -61,7 +60,7 @@ export function Footer() {
               key={index}
               href={icon.url}
               aria-label={icon.ariaLabel}
-              className="flex h-5 w-5 items-center justify-center text-muted-foreground transition-all duration-100 ease-linear hover:text-foreground hover:underline hover:underline-offset-4"
+              className="flex h-5 w-5 items-center justify-center text-ink/80 transition-colors hover:text-ink"
             >
               {icon.icon}
             </a>
@@ -69,11 +68,11 @@ export function Footer() {
         </div>
       </div>
       <div className="flex flex-col justify-between gap-y-5 md:flex-row md:items-center">
-        <ul className="flex flex-col gap-x-5 gap-y-2 text-muted-foreground md:flex-row md:items-center">
+        <ul className="flex flex-col gap-x-5 gap-y-2 md:flex-row md:items-center">
           {links.map((link, index) => (
             <li
               key={index}
-              className="text-[15px]/normal font-medium text-muted-foreground transition-all duration-100 ease-linear hover:text-foreground hover:underline hover:underline-offset-4"
+              className="text-[15px]/normal font-medium underline-offset-4 hover:underline"
             >
               <a href={link.url}>{link.text}</a>
             </li>
@@ -84,9 +83,10 @@ export function Footer() {
             </a>
           </li>
         </ul>
-        <div className="flex items-center justify-between text-sm font-medium tracking-tight text-muted-foreground">
+        <div className="flex items-center justify-between text-sm font-medium text-ink/80">
           <p>{t('copyright')}</p>
         </div>
+      </div>
       </div>
     </footer>
   );

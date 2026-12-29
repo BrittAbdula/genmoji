@@ -33,8 +33,14 @@ export class DuoApiError extends Error {}
 
 export const imageUrl = (file: string) => `${DUO_API_URL}/duo/img/${file}`;
 
+/** Two people together come as GIFs. */
+export const isMoving = (file: string) => file.endsWith('.gif');
+
+/** GIF edges are jagged, so our own pages show its smooth copy. Chats still get the GIF. */
+export const displayUrl = (file: string) => imageUrl(file.replace('.gif', '.webp'));
+
 /** Best version of a picture that can be shown right now. */
-export const pictureSrc = (picture?: Picture) => picture?.preview ?? (picture?.file ? imageUrl(picture.file) : null);
+export const pictureSrc = (picture?: Picture) => picture?.preview ?? (picture?.file ? displayUrl(picture.file) : null);
 
 async function request<T>(path: string, init: RequestInit = {}, token?: string): Promise<T> {
   let res: Response;

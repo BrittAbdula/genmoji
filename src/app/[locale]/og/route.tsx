@@ -1,4 +1,3 @@
-import { Icons } from "@/components/icons";
 import { siteConfig } from "@/lib/config";
 import { normalizeBaseUrl } from "@/lib/url";
 import { ImageResponse } from "next/og";
@@ -31,8 +30,7 @@ export async function GET(req: NextRequest) {
           alignItems: "center",
           justifyContent: "space-between",
           padding: "64px",
-          backgroundColor: "#0f172a",
-          backgroundImage: "linear-gradient(135deg, #0f172a 0%, #1e293b 45%, #0f172a 100%)",
+          backgroundColor: "#9FD8FF",
           fontSize: 32,
           fontWeight: 600,
         }}
@@ -44,11 +42,11 @@ export async function GET(req: NextRequest) {
             justifyContent: "center",
             alignItems: "flex-start",
             maxWidth: "58%",
-            color: "#f8fafc",
+            color: "#17181C",
             gap: "20px",
           }}
         >
-          <Icons.logo style={{ width: "56px", height: "56px" }} />
+          <img src={`${baseUrl}/logo.png`} alt="" width={84} height={84} />
           <div
             style={{
               fontSize: "64px",
@@ -63,7 +61,7 @@ export async function GET(req: NextRequest) {
             style={{
               fontSize: "20px",
               fontWeight: "500",
-              color: "#cbd5f5",
+              color: "#17181C",
             }}
           >
             {siteConfig.name}
@@ -87,9 +85,7 @@ export async function GET(req: NextRequest) {
               height={420}
               style={{
                 borderRadius: 48,
-                background: "#0b1220",
-                border: "6px solid rgba(148, 163, 184, 0.35)",
-                boxShadow: "0 20px 60px rgba(0,0,0,0.35)",
+                background: "#ffffff",
               }}
             />
           ) : (
@@ -98,12 +94,6 @@ export async function GET(req: NextRequest) {
               alt={`${siteConfig.name} logo`}
               width={360}
               height={360}
-              style={{
-                borderRadius: 48,
-                background: "#0b1220",
-                border: "6px solid rgba(148, 163, 184, 0.35)",
-                boxShadow: "0 20px 60px rgba(0,0,0,0.35)",
-              }}
             />
           )}
         </div>

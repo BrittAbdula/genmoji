@@ -2,13 +2,12 @@
 
 import { MobileDrawer } from "@/components/mobile-drawer";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { outfit } from '@/lib/fonts';
-import { AuroraText } from "@/components/ui/aurora-text";
+import { LogoMark } from "@/components/logo";
+import { getHomeCopy } from "@/components/home/copy";
 import { cn } from "@/lib/utils";
-import { motion } from "framer-motion";
 import { Link, usePathname } from '@/i18n/routing';
 import { LanguageSwitcher } from "@/components/language-switcher";
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { LoginDialog } from "@/components/login-dialog";
 import { UserMenu } from "@/components/user-menu";
 import { useAuthStore } from "@/store/auth-store";
@@ -52,10 +51,14 @@ const ListItem = React.forwardRef<
 });
 ListItem.displayName = "ListItem";
 
+const navLink = (active: boolean) =>
+  cn("text-[15px] font-semibold underline-offset-[6px] transition-colors hover:text-ink hover:underline", active ? "text-ink underline" : "text-ink/80");
+
 export function Header() {
   const pathname = usePathname();
   const t = useTranslations();
   const nav = useTranslations('common.navigation');
+  const home = getHomeCopy(useLocale());
   const { isLoggedIn, checkAuth } = useAuthStore();
 
   const isActive = (path: string) => pathname === path;
@@ -65,27 +68,15 @@ export function Header() {
   }, [checkAuth]);
 
   return (
-    <header className="sticky top-0 z-50 p-0 bg-background/60 backdrop-blur">
-      <div className="flex justify-between items-center container mx-auto p-2">
+    <header className="sticky top-0 z-50 -mb-px bg-brand-sky pb-px text-ink">
+      <div className="mx-auto flex max-w-[1240px] items-center justify-between px-4 py-2.5 sm:px-6 lg:px-12">
         <Link
           href="/"
           title={t('common.name')}
-          className="relative flex items-center space-x-2"
+          className="group flex items-center gap-2.5"
         >
-          <img src="/logo.png" alt={t('common.name')} width="40" height="40"/>
-          <motion.div
-            className="absolute inset-0 -z-10 bg-gradient-to-b from-pink-100/30 via-purple-100/30 to-transparent dark:from-pink-950/30 dark:via-purple-950/30 rounded-full blur-3xl"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 1 }}
-          />
-          <p className={cn(
-            "text-xl sm:text-2xl font-bold tracking-tight",
-            outfit.className
-          )}>
-            <AuroraText>{t('common.name').split(' ')[0]}</AuroraText>{" "}
-            <span className="text-muted-foreground">{t('common.name').split(' ')[1]}</span>
-          </p>
+          <LogoMark className="size-10" />
+          <span className="font-display text-xl font-semibold sm:text-[1.4rem]">{t('common.name')}</span>
         </Link>
         
         <div className="flex items-center gap-6">
@@ -93,20 +84,21 @@ export function Header() {
           <nav className="hidden lg:flex items-center space-x-6">
             <Link
               href="/"
-              className={cn(
-                "text-sm font-medium transition-colors hover:text-foreground",
-                isActive('/') ? "text-foreground" : "text-muted-foreground"
-              )}
+              className={navLink(isActive('/'))}
             >
               {nav('home')}
+            </Link>
+
+            <Link href="/duo" className={navLink(pathname.startsWith('/duo'))}>
+              {home.nav}
             </Link>
 
             <NavigationMenu>
               <NavigationMenuList>
                 <NavigationMenuItem>
                   <NavigationMenuTrigger className={cn(
-                    "text-sm font-medium transition-colors hover:text-foreground bg-transparent hover:bg-transparent focus:bg-transparent data-[state=open]:bg-transparent",
-                    (isActive('/prompts') || pathname.startsWith('/prompts')) ? "text-foreground" : "text-muted-foreground"
+                    navLink(pathname.startsWith('/prompts')),
+                    "bg-transparent px-0 hover:bg-transparent focus:bg-transparent data-[state=open]:bg-transparent"
                   )}>
                     {nav('prompts')}
                   </NavigationMenuTrigger>
@@ -140,10 +132,7 @@ export function Header() {
             {/* Styles 链接 */}
             <Link
               href="/styles"
-              className={cn(
-                "text-sm font-medium transition-colors hover:text-foreground",
-                pathname.startsWith('/styles') ? "text-foreground" : "text-muted-foreground"
-              )}
+              className={navLink(pathname.startsWith('/styles'))}
             >
               {nav('styles')}
             </Link>
@@ -162,7 +151,6 @@ export function Header() {
           </div>
         </div>
       </div>
-      <hr className="w-full" />
     </header>
   );
 }
