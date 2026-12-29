@@ -20,6 +20,8 @@ import { useGenerationStore } from "@/store/generation-store";
 import { useAuthStore } from "@/store/auth-store";
 import Image from "next/image";
 import CameraModal from "@/components/camera-modal";
+import { getHomeCopy } from "@/components/home/copy";
+import { DescribeForm } from "@/components/home/describe-form";
 // Dynamically import heavy modals
 const LoginDialog = dynamic(() => import("./login-dialog").then(mod => mod.LoginDialog), { ssr: false });
 const SubscriptionLimitDialog = dynamic(() => import("./subscription-limit-dialog").then(mod => mod.SubscriptionLimitDialog), { ssr: false });
@@ -45,12 +47,15 @@ interface UnifiedGenmojiGeneratorProps {
   initialPrompt?: string;
   onGenerated?: (emoji: Emoji) => void;
   init_model?: 'genmoji' | 'sticker' | 'mascot' | 'gemstickers' | 'claymation' | '3d' | 'origami' | 'cross-stitch' | 'steampunk' | 'liquid-metal' | 'pixel' | 'handdrawn' | null;
+  /** 'home' is the one-line form on the homepage. Same behavior, different layout. */
+  variant?: 'full' | 'home';
 }
 
 export function UnifiedGenmojiGenerator({
   initialPrompt = "",
   onGenerated,
-  init_model = null
+  init_model = null,
+  variant = 'full'
 }: UnifiedGenmojiGeneratorProps) {
   const router = useRouter();
   const t = useTranslations('generator');
@@ -79,7 +84,10 @@ export function UnifiedGenmojiGenerator({
     resetTime: string;
     type?: 'monthly' | 'daily';
   } | null>(null);
-  const [activeTab, setActiveTab] = useState<'text' | 'image'>('image');
+  const [tab, setActiveTab] = useState<'text' | 'image'>('image');
+  // The homepage form has no tabs: adding a photo is what makes it an image request.
+  const activeTab = variant === 'full' ? tab : selectedImage ? 'image' : 'text';
+  const [error, setError] = useState<string | null>(null);
   const [selectedStyleId, setSelectedStyleId] = useState<GemSubStyleId | null>(null);
   const [selectedEmotionKey, setSelectedEmotionKey] = useState<string>('Happy');
   const [isPublic, setIsPublic] = useState(true);
@@ -293,6 +301,7 @@ export function UnifiedGenmojiGenerator({
   const handleImageSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
+      setError(null);
       setIsUploading(true);
       try {
         const uploadResponse = await uploadImage(file, token);
@@ -301,11 +310,13 @@ export function UnifiedGenmojiGenerator({
           setSelectedImage(uploadResponse.image_url);
         } else {
           console.error('Upload failed:', uploadResponse.error);
-          alert(`Upload failed: ${uploadResponse.error || 'Unknown error'}`);
+          if (variant === 'home') setError(getHomeCopy(locale).generator.uploadFailed);
+          else alert(`Upload failed: ${uploadResponse.error || 'Unknown error'}`);
         }
       } catch (error) {
         console.error('Upload error:', error);
-        alert(`Upload error: ${error instanceof Error ? error.message : 'Unknown error'}`);
+        if (variant === 'home') setError(getHomeCopy(locale).generator.uploadFailed);
+        else alert(`Upload error: ${error instanceof Error ? error.message : 'Unknown error'}`);
       } finally {
         setIsUploading(false);
       }
@@ -532,6 +543,7 @@ export function UnifiedGenmojiGenerator({
 
   // 实际的生成逻辑
   const startGeneration = async () => {
+    setError(null);
     setGenerating(true);
     setProgress(0);
     
@@ -571,6 +583,7 @@ export function UnifiedGenmojiGenerator({
 
         if (emoji.status === 'failed') {
           setGenerating(false);
+          setError(t('error.failed'));
           console.error('Generation failed:', emoji.error_message);
           return;
         }
@@ -606,6 +619,7 @@ export function UnifiedGenmojiGenerator({
             if (updatedEmoji.status === 'failed') {
               clearPollInterval();
               setGenerating(false);
+              setError(t('error.failed'));
               console.error('Generation failed:', updatedEmoji.error_message);
               return;
             }
@@ -613,6 +627,7 @@ export function UnifiedGenmojiGenerator({
             if (polls >= maxPolls) {
               clearPollInterval();
               setGenerating(false);
+              setError(t('error.failed'));
               console.error('Generation timeout');
             }
           } catch (pollError) {
@@ -640,7 +655,7 @@ export function UnifiedGenmojiGenerator({
       } else {
         // 只记录非预期的错误
         console.error('Generation error:', error);
-        // 这里可以添加用户友好的错误提示，比如 toast 通知
+        setError(t('error.failed'));
       }
       setGenerating(false);
     }
@@ -696,7 +711,160 @@ export function UnifiedGenmojiGenerator({
 
   // 初始进入时跑马灯快速预览一遍，最后停留在上次选择
   // 如果有 init_model 参数，跳过动画直接显示指定模型
-  const content = (
+  const gemOptions = model === 'gemstickers' && (
+    <div className="w-full px-4 mt-1">
+      {/* Gem Stickers sub-styles */}
+      <div className="w-full max-w-3xl mx-auto mb-3">
+        <div className="mb-2 text-sm font-medium text-muted-foreground">{t('substyle')}</div>
+        <div className="flex gap-3 overflow-x-auto scrollbar-hide py-1">
+          {gemSubStyles.map((opt) => {
+            const selected = selectedStyleId === opt.id;
+            const label = t(`gemstyles.styles.${opt.id}.name` as any);
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => handleStyleSelect(opt.id)}
+                className={cn(
+                  "shrink-0 rounded-xl border p-2 text-left",
+                  "bg-background hover:bg-muted/60",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
+                  selected ? "border-primary/50 shadow-sm" : "border-border"
+                )}
+                aria-pressed={selected}
+                title={label}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={selected ? opt.selectedImgUrl : opt.imgUrl}
+                  alt={label}
+                  width={72}
+                  height={72}
+                  className="w-18 h-18 object-contain"
+                />
+                <div className="mt-1 text-xs truncate max-w-[80px]">{label}</div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      {/* Emotions for Gem Stickers */}
+      <div className="w-full max-w-3xl mx-auto">
+        <div className="mb-2 text-sm text-muted-foreground">{t('gemstyles.ui.emotion')}</div>
+        <div className="flex flex-wrap gap-2">
+          {gemEmotionKeys.map((key) => {
+            const selected = selectedEmotionKey === key;
+            const label = t(`gemstyles.emotions.${key}` as any);
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => handleEmotionSelect(key)}
+                className={cn(
+                  "px-3 py-1.5 text-xs rounded-full border",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
+                  selected ? "border-primary/50 bg-primary/10" : "border-border bg-muted/40 hover:bg-muted/70"
+                )}
+                aria-pressed={selected}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+
+  const visibility = (
+    <div className="relative inline-flex items-center gap-2">
+      {/* Label and info icon */}
+      <span className="text-xs font-medium text-muted-foreground">
+        {t('publicVisibility.title')}
+      </span>
+      <button
+        type="button"
+        className="text-muted-foreground/60 hover:text-muted-foreground transition-colors"
+        onClick={() => setShowPublicTooltip(!showPublicTooltip)}
+        onMouseEnter={() => setShowPublicTooltip(true)}
+        onMouseLeave={() => setShowPublicTooltip(false)}
+        aria-label="Info"
+      >
+        <Info className="w-3.5 h-3.5" />
+      </button>
+      
+      {/* Tooltip */}
+      {showPublicTooltip && (
+        <div className="absolute left-0 bottom-full mb-2 z-50 w-64 p-3 text-xs bg-popover border border-border rounded-lg shadow-lg">
+          <p className="text-foreground/80">{t('publicVisibility.tooltip')}</p>
+          <a href="/terms" className="text-primary hover:underline mt-1 inline-block">
+            {t('publicVisibility.termsLink')}
+          </a>
+        </div>
+      )}
+      
+      {/* Crown (members only) + Toggle */}
+      <div className="flex items-center gap-1.5 ml-2">
+        <Crown className="w-3.5 h-3.5 text-yellow-500" />
+        <button
+          type="button"
+          role="switch"
+          aria-checked={isPublic}
+          onClick={() => {
+            // Non-logged-in users: prompt login
+            if (!isLoggedIn) {
+              setPendingGeneration(false);
+              setShowLoginDialog(true);
+              return;
+            }
+            // Non-members: show subscription dialog
+            if (!isMember) {
+              const in24h = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+              setLimitInfo({ currentCount: 0, limit: 0, resetTime: in24h, type: 'monthly' });
+              setShowSubscriptionDialog(true);
+              return;
+            }
+            setIsPublic((v: boolean) => !v);
+          }}
+          title={isMember ? t('publicVisibility.title') : t('publicVisibility.membersOnly')}
+          className={cn(
+            "relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors",
+            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+            isPublic ? "bg-primary" : "bg-muted-foreground/30"
+          )}
+        >
+          <span
+            className={cn(
+              "pointer-events-none block h-4 w-4 rounded-full bg-background shadow-lg ring-0 transition-transform",
+              isPublic ? "translate-x-4" : "translate-x-0"
+            )}
+          />
+        </button>
+      </div>
+    </div>
+  );
+
+  const content = variant === 'home' ? (
+    <DescribeForm
+      copy={getHomeCopy(locale).generator}
+      pickStyle={t('pickStyle')}
+      prompt={prompt}
+      onPrompt={setPrompt}
+      styles={models}
+      style={model}
+      onStyle={handleModelSelect}
+      photo={selectedImage}
+      uploading={isUploading}
+      onPhoto={handleImageSelect}
+      onRemovePhoto={clearSelectedImage}
+      fileInput={fileInputRef}
+      drawing={isGenerating}
+      error={error}
+      onSubmit={generateGenmoji}
+      styleOptions={gemOptions}
+      visibility={visibility}
+    />
+  ) : (
     <div className="flex flex-col gap-2 py-4 w-full overflow-hidden">
       {/* Header with Title and Scroll Buttons */}
       <div className="flex items-center justify-between px-4 w-full max-w-7xl mx-auto">
@@ -775,70 +943,7 @@ export function UnifiedGenmojiGenerator({
           ))}
         </div>
       </div>
-        {model === 'gemstickers' && (
-          <div className="w-full px-4 mt-1">
-            {/* Gem Stickers sub-styles */}
-            <div className="w-full max-w-3xl mx-auto mb-3">
-              <div className="mb-2 text-sm font-medium text-muted-foreground">{t('substyle')}</div>
-              <div className="flex gap-3 overflow-x-auto scrollbar-hide py-1">
-                {gemSubStyles.map((opt) => {
-                  const selected = selectedStyleId === opt.id;
-                  const label = t(`gemstyles.styles.${opt.id}.name` as any);
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => handleStyleSelect(opt.id)}
-                      className={cn(
-                        "shrink-0 rounded-xl border p-2 text-left",
-                        "bg-background hover:bg-muted/60",
-                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
-                        selected ? "border-primary/50 shadow-sm" : "border-border"
-                      )}
-                      aria-pressed={selected}
-                      title={label}
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={selected ? opt.selectedImgUrl : opt.imgUrl}
-                        alt={label}
-                        width={72}
-                        height={72}
-                        className="w-18 h-18 object-contain"
-                      />
-                      <div className="mt-1 text-xs truncate max-w-[80px]">{label}</div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-            {/* Emotions for Gem Stickers */}
-            <div className="w-full max-w-3xl mx-auto">
-              <div className="mb-2 text-sm text-muted-foreground">{t('gemstyles.ui.emotion')}</div>
-              <div className="flex flex-wrap gap-2">
-                {gemEmotionKeys.map((key) => {
-                  const selected = selectedEmotionKey === key;
-                  const label = t(`gemstyles.emotions.${key}` as any);
-                  return (
-                    <button
-                      key={key}
-                      type="button"
-                      onClick={() => handleEmotionSelect(key)}
-                      className={cn(
-                        "px-3 py-1.5 text-xs rounded-full border",
-                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
-                        selected ? "border-primary/50 bg-primary/10" : "border-border bg-muted/40 hover:bg-muted/70"
-                      )}
-                      aria-pressed={selected}
-                    >
-                      {label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        )}
+        {gemOptions}
       {isGenerating && (
         <div className="w-full space-y-2">
           <Progress value={progress} className="h-1.5" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} />
@@ -853,6 +958,10 @@ export function UnifiedGenmojiGenerator({
             <span className="text-muted-foreground/70">~5s</span>
           </div>
         </div>
+      )}
+
+      {error && !isGenerating && (
+        <p role="alert" className="px-4 text-center text-sm font-medium text-destructive">{error}</p>
       )}
 
       {/* Generated result will be rendered at the very bottom of the component */}
@@ -1020,71 +1129,7 @@ export function UnifiedGenmojiGenerator({
           <div className="absolute bottom-3 left-3 right-2 flex items-center justify-between">
             <div className="flex items-center gap-3">
               {/* Public Visibility toggle - visible to all users */}
-              <div className="relative inline-flex items-center gap-2">
-                {/* Label and info icon */}
-                <span className="text-xs font-medium text-muted-foreground">
-                  {t('publicVisibility.title')}
-                </span>
-                <button
-                  type="button"
-                  className="text-muted-foreground/60 hover:text-muted-foreground transition-colors"
-                  onClick={() => setShowPublicTooltip(!showPublicTooltip)}
-                  onMouseEnter={() => setShowPublicTooltip(true)}
-                  onMouseLeave={() => setShowPublicTooltip(false)}
-                  aria-label="Info"
-                >
-                  <Info className="w-3.5 h-3.5" />
-                </button>
-                
-                {/* Tooltip */}
-                {showPublicTooltip && (
-                  <div className="absolute left-0 bottom-full mb-2 z-50 w-64 p-3 text-xs bg-popover border border-border rounded-lg shadow-lg">
-                    <p className="text-foreground/80">{t('publicVisibility.tooltip')}</p>
-                    <a href="/terms" className="text-primary hover:underline mt-1 inline-block">
-                      {t('publicVisibility.termsLink')}
-                    </a>
-                  </div>
-                )}
-                
-                {/* Crown (members only) + Toggle */}
-                <div className="flex items-center gap-1.5 ml-2">
-                  <Crown className="w-3.5 h-3.5 text-yellow-500" />
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={isPublic}
-                    onClick={() => {
-                      // Non-logged-in users: prompt login
-                      if (!isLoggedIn) {
-                        setPendingGeneration(false);
-                        setShowLoginDialog(true);
-                        return;
-                      }
-                      // Non-members: show subscription dialog
-                      if (!isMember) {
-                        const in24h = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
-                        setLimitInfo({ currentCount: 0, limit: 0, resetTime: in24h, type: 'monthly' });
-                        setShowSubscriptionDialog(true);
-                        return;
-                      }
-                      setIsPublic((v: boolean) => !v);
-                    }}
-                    title={isMember ? t('publicVisibility.title') : t('publicVisibility.membersOnly')}
-                    className={cn(
-                      "relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors",
-                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-                      isPublic ? "bg-primary" : "bg-muted-foreground/30"
-                    )}
-                  >
-                    <span
-                      className={cn(
-                        "pointer-events-none block h-4 w-4 rounded-full bg-background shadow-lg ring-0 transition-transform",
-                        isPublic ? "translate-x-4" : "translate-x-0"
-                      )}
-                    />
-                  </button>
-                </div>
-              </div>
+              {visibility}
               {/* Left side of toolbar reserved for future quick actions (kept minimal for cross-platform) */}
             </div>
             
@@ -1098,7 +1143,7 @@ export function UnifiedGenmojiGenerator({
               className={cn(
                 "w-8 h-8 p-0 rounded-full transition-all",
                 ((activeTab === 'text' && prompt.trim()) || (activeTab === 'image' && selectedImage)) && !isGenerating && !isUploading
-                  ? "bg-gradient-to-r from-pink-500 to-violet-500 hover:from-pink-600 hover:to-violet-600 text-white shadow-sm"
+                  ? "bg-ink text-paper hover:bg-ink/85 shadow-sm"
                   : "bg-muted text-muted-foreground"
               )}
             >
@@ -1149,7 +1194,7 @@ export function UnifiedGenmojiGenerator({
     </div>
   );
 
-  if (!mounted) return null;
+  if (!mounted && variant === 'full') return null;
 
   return (
     <>

@@ -35,7 +35,10 @@ export function EmojiDialog({ copy, char, file, friend, pair, redrawing, canRedr
   // Loaded up front: Safari only opens the share sheet straight after a tap, not after a download.
   useEffect(() => {
     let live = true;
-    fetch(imageUrl(file))
+    const url = imageUrl(file);
+    fetch(url)
+      // A copy cached before the server allowed reading it from our pages has to be loaded again.
+      .catch(() => fetch(url, { cache: 'reload' }))
       .then((r) => r.blob())
       .then((blob) => live && setPicture(new File([blob], `emoji.${file.split('.').pop()}`, { type: blob.type })))
       .catch(() => {});

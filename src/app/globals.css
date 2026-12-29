@@ -143,3 +143,13 @@
 @keyframes logo-bob-again {
   to { transform: scaleY(0.88); }
 }
+
+/* Headlines: break Chinese only at spaces and punctuation, Japanese between phrases. */
+:lang(zh) :is(h1, h2).font-display {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+:lang(ja) :is(h1, h2).font-display {
+  word-break: auto-phrase;
+  overflow-wrap: anywhere;
+}

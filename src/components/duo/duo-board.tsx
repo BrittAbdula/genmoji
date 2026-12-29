@@ -11,6 +11,7 @@ import { deleteRoom, isMoving, pictureSrc, replaceAvatar, shrinkPhoto, track, ty
 import { errorText, type DuoCopy } from './copy';
 import { EmojiDialog } from './emoji-dialog';
 import { MovingPicture } from './moving-picture';
+import { Scene } from '@/components/home/scene';
 import { useBoard } from './use-board';
 
 interface DuoBoardProps {
@@ -134,7 +135,7 @@ export function DuoBoard({ code, token, copy, onLeave }: DuoBoardProps) {
             {locked ? (
               <section className="flex flex-col items-center px-4 py-4 text-center">
                 <figure className="mb-5">
-                  <MovingPicture src="/home/duo-cake.webp" alt={copy.example} className="size-52 object-contain" />
+                  <Scene name="cake" alt={copy.example} className="size-52" />
                   <figcaption className="text-xs text-muted-foreground">{copy.example}</figcaption>
                 </figure>
                 <h2 className="font-display text-2xl font-semibold">{copy.lockedTitle}</h2>

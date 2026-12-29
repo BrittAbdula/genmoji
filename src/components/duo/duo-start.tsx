@@ -5,7 +5,7 @@ import { useLocale } from 'next-intl';
 import { Link, useRouter } from '@/i18n/routing';
 import { createRoom, latestRoom, saveToken } from './api';
 import { getCopy } from './copy';
-import { MovingPicture } from './moving-picture';
+import { Scene } from '@/components/home/scene';
 import { PhotoForm } from './photo-form';
 
 export function DuoStart() {
@@ -21,7 +21,7 @@ export function DuoStart() {
       <header className="text-center md:text-left">
         <h1 className="text-balance font-display text-[2rem] font-semibold leading-tight md:text-5xl">{copy.startTitle}</h1>
         <p className="mx-auto mt-3 max-w-sm text-pretty text-lg md:mx-0">{copy.startBody}</p>
-        <MovingPicture src="/home/duo-dino.webp" alt={copy.example} className="mx-auto mt-4 size-44 object-contain md:mx-0 md:size-72" />
+        <Scene name="dino" alt={copy.example} eager className="mx-auto mt-4 size-44 md:mx-0 md:size-72" />
         {lastRoom && (
           <Link href={`/duo/${lastRoom}`} className="mt-3 inline-block font-semibold underline underline-offset-4">
             {copy.resume}

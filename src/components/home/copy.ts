@@ -16,6 +16,8 @@ export interface HomeCopy {
   generator: {
     title: string;
     placeholder: string;
+    sampleAlt: string;
+    uploadFailed: string;
     generate: string;
     generating: string;
     addPhoto: string;
@@ -80,9 +82,11 @@ const en: HomeCopy = {
   },
   generator: {
     title: 'Or type any emoji you can think of',
-    placeholder: 'a corgi wearing sunglasses',
+    placeholder: 'a capybara wearing sunglasses',
+    sampleAlt: 'Genmoji of a capybara wearing sunglasses',
+    uploadFailed: 'That photo didn’t upload. Try a JPG or PNG.',
     generate: 'Generate',
-    generating: 'Drawing your emoji, about half a minute',
+    generating: 'Drawing your emoji…',
     addPhoto: 'Start from a photo',
     removePhoto: 'Remove photo',
     moreStyles: 'More styles',
@@ -128,9 +132,11 @@ const zh: HomeCopy = {
   },
   generator: {
     title: '也可以打字，想到什么画什么',
-    placeholder: '一只戴墨镜的柯基',
+    placeholder: '一只戴墨镜的水豚',
+    sampleAlt: '戴墨镜的水豚 Genmoji',
+    uploadFailed: '照片没传上去，换一张 JPG 或 PNG 试试。',
     generate: '生成',
-    generating: '正在画你的表情，大约半分钟',
+    generating: '正在画你的表情…',
     addPhoto: '用照片来画',
     removePhoto: '去掉照片',
     moreStyles: '更多风格',
@@ -176,9 +182,11 @@ const ja: HomeCopy = {
   },
   generator: {
     title: '思いついた絵文字を言葉で作る',
-    placeholder: 'サングラスをかけたコーギー',
+    placeholder: 'サングラスをかけたカピバラ',
+    sampleAlt: 'サングラスをかけたカピバラのGenmoji',
+    uploadFailed: '写真をアップロードできませんでした。JPGかPNGをお試しください。',
     generate: '作成',
-    generating: '絵文字を描いています。30秒ほどかかります',
+    generating: '絵文字を描いています…',
     addPhoto: '写真から作る',
     removePhoto: '写真を削除',
     moreStyles: 'ほかのスタイル',
@@ -224,9 +232,11 @@ const fr: HomeCopy = {
   },
   generator: {
     title: 'Ou décrivez l’emoji de votre choix',
-    placeholder: 'un corgi avec des lunettes de soleil',
+    placeholder: 'un capybara à lunettes',
+    sampleAlt: 'Genmoji d’un capybara avec des lunettes de soleil',
+    uploadFailed: 'L’envoi de la photo a échoué. Essayez un JPG ou un PNG.',
     generate: 'Générer',
-    generating: 'Votre emoji se dessine, environ trente secondes',
+    generating: 'Votre emoji se dessine…',
     addPhoto: 'Partir d’une photo',
     removePhoto: 'Retirer la photo',
     moreStyles: 'Plus de styles',

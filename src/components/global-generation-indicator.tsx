@@ -89,23 +89,20 @@ export function GlobalGenerationIndicator() {
               exit={{ scale: 0 }}
               onClick={() => setIsExpanded(true)}
               className={cn(
-                "relative w-14 h-14 rounded-full bg-gradient-to-r from-pink-500 to-violet-500",
+                "relative w-14 h-14 rounded-full bg-white border-2 border-coal",
                 "shadow-lg hover:shadow-xl transition-all duration-300",
-                "flex items-center justify-center group",
-                "before:absolute before:inset-0 before:rounded-full",
-                "before:bg-gradient-to-r before:from-pink-500 before:to-violet-500",
-                "before:animate-pulse before:opacity-75"
+                "flex items-center justify-center group"
               )}
             >
               {/* 发光效果 */}
-              <div className="absolute inset-0 rounded-full bg-gradient-to-r from-pink-500 to-violet-500 animate-ping opacity-20" />
+              <div className="absolute inset-0 rounded-full bg-brand-sun animate-ping opacity-30" />
               
               {/* Logo 图标 */}
               <Image 
                 src="/logo.png"
                 alt="Genmoji Logo"
-                width={24}
-                height={24}
+                width={32}
+                height={32}
                 className="relative z-10 group-hover:scale-110 transition-transform"
               />
               
@@ -116,16 +113,16 @@ export function GlobalGenerationIndicator() {
                   cy="28"
                   r="26"
                   fill="none"
-                  stroke="rgba(255,255,255,0.2)"
-                  strokeWidth="2"
+                  stroke="transparent"
+                  strokeWidth="3"
                 />
                 <circle
                   cx="28"
                   cy="28"
                   r="26"
                   fill="none"
-                  stroke="rgba(255,255,255,0.8)"
-                  strokeWidth="2"
+                  stroke="#1F5FE0"
+                  strokeWidth="3"
                   strokeLinecap="round"
                   strokeDasharray={`${2 * Math.PI * 26}`}
                   strokeDashoffset={`${2 * Math.PI * 26 * (1 - progress / 100)}`}
