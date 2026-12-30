@@ -20,7 +20,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ? [copy.startTitle, copy.startBody]
     : invite.ready
       ? [inOneLine(copy.gapTitle(invite.ready)), copy.cardBack]
-      : invite.card && !invite.full
+      : invite.full && invite.card
+        ? invite.card.endsWith('-both.jpg') ? [copy.together, copy.cardBack] : [inOneLine(copy.newLook), copy.bothNeeded]
+      : invite.card
         ? [copy.cardTitle, copy.cardBody(invite.name)]
         : [copy.inviteTitle(invite.name), copy.inviteBody];
   const images = invite?.card
