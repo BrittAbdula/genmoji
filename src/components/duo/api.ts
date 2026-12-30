@@ -1,4 +1,5 @@
 import { API_BASE_URL } from '@/lib/api-config';
+import type { PictureUse } from '@/lib/sharing';
 import { useAuthStore } from '@/store/auth-store';
 
 export const DUO_API_URL = process.env.NEXT_PUBLIC_DUO_API_URL || API_BASE_URL;
@@ -39,6 +40,9 @@ export const isMoving = (file: string) => file.endsWith('.gif');
 
 /** GIF edges are jagged, so our own pages show its smooth copy. Chats still get the GIF. */
 export const displayUrl = (file: string) => imageUrl(file.replace('.gif', '.webp'));
+
+/** The copy for chats: small enough for them to play it and to take it as a sticker. */
+export const chatUrl = (file: string) => imageUrl(file.replace(/\.(gif|png)$/, '-chat.$1'));
 
 /** Best version of a picture that can be shown right now. */
 export const pictureSrc = (picture?: Picture) => picture?.preview ?? (picture?.file ? displayUrl(picture.file) : null);
@@ -98,7 +102,7 @@ export const replaceAvatar = (code: string, token: string, photo: Blob) =>
 export const deleteRoom = (code: string, token: string) => request(`/rooms/${code}`, { method: 'DELETE' }, token);
 
 /** Usage events decide whether the prototype lives, but must never get in the user's way. */
-export const track = (code: string, token: string, type: 'invite_shared' | 'saved') =>
+export const track = (code: string, token: string, type: 'invite_shared' | PictureUse) =>
   void request(`/rooms/${code}/event`, json({ type }), token).catch(() => {});
 
 // ---------------------------------------------------------------------------

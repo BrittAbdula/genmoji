@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { usePlan } from '@/hooks/use-plan';
 import { Link } from '@/i18n/routing';
+import { copyText } from '@/lib/sharing';
 import { cn } from '@/lib/utils';
 import { deleteRoom, isMoving, pictureSrc, replaceAvatar, shrinkPhoto, track, type Picture, type Role, type Who } from './api';
 import { errorText, type DuoCopy } from './copy';
@@ -260,7 +261,9 @@ export function DuoBoard({ code, token, copy, onLeave }: DuoBoardProps) {
           key={openPicture.file}
           copy={copy}
           char={board.emojis.find((e) => e.key === openPicture.emoji)?.char ?? ''}
+          emoji={openPicture.emoji}
           file={openPicture.file}
+          finished={board.images.flatMap(({ who, emoji, file }) => (who === openPicture.who && file ? [{ emoji, file }] : []))}
           friend={friend?.name}
           pair={openPicture.who === 'duo'}
           redrawing={openPicture.status === 'drawing'}
@@ -269,7 +272,7 @@ export function DuoBoard({ code, token, copy, onLeave }: DuoBoardProps) {
             setOpen(null);
             draw(openPicture, true);
           }}
-          onSaved={() => track(code, token, 'saved')}
+          onUse={(use) => track(code, token, use)}
           onClose={() => setOpen(null)}
         />
       )}
@@ -340,23 +343,6 @@ function PersonTab({ value, label, pictures, empty, locked }: {
       <span className="w-full truncate text-center">{label}</span>
     </TabsTrigger>
   );
-}
-
-/** Browsers built into chat apps often block the clipboard API, but still allow the older way. */
-async function copyText(text: string): Promise<void> {
-  try {
-    await navigator.clipboard.writeText(text);
-  } catch {
-    const field = document.createElement('textarea');
-    field.value = text;
-    field.readOnly = true;
-    field.style.cssText = 'position:fixed;top:0;opacity:0';
-    document.body.append(field);
-    field.select();
-    const copied = document.execCommand('copy');
-    field.remove();
-    if (!copied) throw new Error('copy_failed');
-  }
 }
 
 /** Returns the newest of the given sources that has finished downloading. */

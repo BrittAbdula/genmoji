@@ -1,157 +1,99 @@
-import { Emoji } from '@/types/emoji';
 import { performAction } from '@/lib/api';
 
-export type SharePlatform =
-  | 'native'
-  | 'whatsapp'
-  | 'telegram'
-  | 'messenger'
-  | 'signal'
-  | 'discord'
-  | 'x'
-  | 'reddit'
-  | 'pinterest'
-  | 'facebook'
-  | 'linkedin'
-  | 'pinterest'
-  | 'imgur'
-  | 'instagram'
-  | 'email'
-  | 'copy-image'
-  | 'copy-link';
+/** A picture as it goes into chats. `name` has no extension. */
+export interface SendPicture {
+  src: string;
+  name: string;
+}
 
-export type ShareResult = 'shared' | 'canceled' | 'unsupported' | 'error';
+export type LibraryApp = 'wechat' | 'iphone' | 'whatsapp';
 
-export type DevicePlatform = 'ios' | 'android' | 'desktop';
+/** What someone did with a picture. `_all` means the whole set at once. */
+export type PictureUse = 'sent' | 'copied' | 'saved' | `library_${LibraryApp}` | `library_${LibraryApp}_all`;
 
-export function detectPlatform(): DevicePlatform {
-  if (typeof window === 'undefined') return 'desktop';
+export type Device = 'ios' | 'android' | 'desktop';
+
+export function detectDevice(): Device {
   const ua = navigator.userAgent;
-  if (/iPad|iPhone|iPod/.test(ua)) return 'ios';
-  if (/Android/i.test(ua)) return 'android';
-  return 'desktop';
+  // iPads introduce themselves as Macs, but no Mac has a touch screen.
+  if (/iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 'ios';
+  return /Android/i.test(ua) ? 'android' : 'desktop';
 }
 
-export function getShareUrl(): string {
-  if (typeof window === 'undefined') return '';
-  return window.location.href;
+/** WeChat's own browser blocks sharing, copying and downloading. Only holding a picture works there. */
+export const inWeChat = () => /MicroMessenger/i.test(navigator.userAgent);
+
+const EXTENSIONS: Record<string, string> = { 'image/gif': 'gif', 'image/png': 'png', 'image/webp': 'webp', 'image/jpeg': 'jpg' };
+
+export async function loadPicture({ src, name }: SendPicture): Promise<File> {
+  const load = async (init?: RequestInit) => {
+    const res = await fetch(src, init);
+    if (!res.ok) throw new Error(`picture: ${res.status}`);
+    return res.blob();
+  };
+  // A copy cached before the server allowed reading it from our pages has to be loaded again.
+  const blob = await load().catch(() => load({ cache: 'reload' }));
+  return new File([blob], `${name}.${EXTENSIONS[blob.type] ?? 'png'}`, { type: blob.type });
 }
 
-export async function fetchEmojiFile(imageUrl: string, slug: string): Promise<File> {
-  const res = await fetch(imageUrl);
-  if (!res.ok) throw new Error(`Failed to fetch image: ${res.status}`);
-  const blob = await res.blob();
-  const type = blob.type || 'image/png';
-  const ext = type.includes('webp') ? 'webp' : type.includes('jpeg') ? 'jpg' : 'png';
-  return new File([blob], `${slug}.${ext}`, { type });
-}
+export const canShareFiles = (files: File[]) =>
+  files.length > 0 && typeof navigator.canShare === 'function' && navigator.canShare({ files });
 
-export function canShareFile(file: File): boolean {
-  if (typeof navigator === 'undefined') return false;
-  if (typeof navigator.canShare !== 'function') return false;
+/** Only the pictures, without text or a link. Has to run straight after a tap, or Safari refuses. */
+export async function shareFiles(files: File[]): Promise<boolean> {
   try {
-    return navigator.canShare({ files: [file] });
+    await navigator.share({ files });
+    return true;
   } catch {
+    // Closing the share sheet is not an error.
     return false;
   }
 }
 
-export function trackShareIntent(slug: string, locale: string, platform: SharePlatform): void {
-  performAction(slug, locale, 'copy', { type: 'share', platform } as any).catch((err) => {
-    console.error('Failed to record share intent:', err);
+export async function saveFiles(files: File[]): Promise<void> {
+  for (const [i, file] of files.entries()) {
+    // Browsers drop downloads that start at the same moment.
+    if (i) await new Promise((resolve) => setTimeout(resolve, 350));
+    const url = URL.createObjectURL(file);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = file.name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  }
+}
+
+/** Clipboards take PNG only, so a GIF has to be sent or saved. */
+export const canCopyFile = (file?: File) =>
+  file?.type === 'image/png' && typeof ClipboardItem !== 'undefined' && !!navigator.clipboard?.write;
+
+export const copyFile = (file: File) => navigator.clipboard.write([new ClipboardItem({ [file.type]: file })]);
+
+/** Browsers built into chat apps often block the clipboard API, but still allow the older way. */
+export async function copyText(text: string): Promise<void> {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const field = document.createElement('textarea');
+    field.value = text;
+    field.readOnly = true;
+    field.style.cssText = 'position:fixed;top:0;opacity:0';
+    document.body.append(field);
+    field.select();
+    const copied = document.execCommand('copy');
+    field.remove();
+    if (!copied) throw new Error('copy_failed');
+  }
+}
+
+/** For the public emoji pages. Their table knows no "share", so the details carry what happened. */
+export function trackPictureUse(slug: string, locale: string, use: PictureUse | 'copy-link' | 'embed'): void {
+  performAction(slug, locale, use === 'saved' ? 'download' : 'copy', { type: 'share', platform: use }).catch((err) => {
+    console.error('Failed to record picture use:', err);
   });
 }
 
-export async function shareEmojiNative(
-  emoji: Pick<Emoji, 'slug' | 'prompt' | 'image_url'>,
-  text: string,
-  locale: string
-): Promise<ShareResult> {
-  if (typeof navigator === 'undefined' || typeof navigator.share !== 'function') {
-    return 'unsupported';
-  }
-  let file: File;
-  try {
-    file = await fetchEmojiFile(emoji.image_url, emoji.slug);
-  } catch (err) {
-    console.error('Share: failed to fetch image', err);
-    return 'error';
-  }
-  const payload: ShareData = canShareFile(file)
-    ? { files: [file], title: emoji.prompt, text, url: getShareUrl() }
-    : { title: emoji.prompt, text, url: getShareUrl() };
-  try {
-    await navigator.share(payload);
-    trackShareIntent(emoji.slug, locale, 'native');
-    return 'shared';
-  } catch (err: any) {
-    if (err && (err.name === 'AbortError' || /cancel/i.test(err.message ?? ''))) {
-      return 'canceled';
-    }
-    console.error('navigator.share failed:', err);
-    return 'error';
-  }
-}
-
-export function getPlatformShareUrl(
-  platform: Exclude<SharePlatform, 'native' | 'copy-image' | 'copy-link' | 'discord' | 'signal'>,
-  url: string,
-  text: string,
-  image?: string
-): string {
-  const u = encodeURIComponent(url);
-  const t = encodeURIComponent(text);
-  const img = image ? encodeURIComponent(image) : '';
-  switch (platform) {
-    case 'whatsapp':
-      return `https://api.whatsapp.com/send?text=${t}%20${u}`;
-    case 'telegram':
-      return `https://t.me/share/url?url=${u}&text=${t}`;
-    case 'messenger':
-      return `https://www.facebook.com/sharer/sharer.php?u=${u}`;
-    case 'x':
-      return `https://twitter.com/intent/tweet?url=${u}&text=${t}`;
-    case 'reddit':
-      return `https://www.reddit.com/submit?url=${u}&title=${t}`;
-    case 'pinterest':
-      return `https://pinterest.com/pin/create/button/?url=${u}&media=${img}&description=${t}`;
-    case 'facebook':
-      return `https://www.facebook.com/sharer/sharer.php?u=${u}`;
-    case 'linkedin':
-      return `https://www.linkedin.com/sharing/share-offsite/?url=${u}`;
-    case 'imgur':
-      return `https://imgur.com/upload?url=${img}`;
-    case 'instagram':
-      return '';
-    case 'email':
-      return `mailto:?subject=${t}&body=${t}%0A%0A${u}`;
-    default:
-      return '';
-  }
-}
-
-export async function copyImageToClipboard(imageUrl: string): Promise<boolean> {
-  if (typeof navigator === 'undefined' || !navigator.clipboard || !navigator.clipboard.write) {
-    return false;
-  }
-  try {
-    const res = await fetch(imageUrl);
-    const blob = await res.blob();
-    await navigator.clipboard.write([new ClipboardItem({ [blob.type]: blob })]);
-    return true;
-  } catch (err) {
-    console.error('copyImageToClipboard failed:', err);
-    return false;
-  }
-}
-
-export async function copyTextToClipboard(text: string): Promise<boolean> {
-  if (typeof navigator === 'undefined' || !navigator.clipboard) return false;
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch (err) {
-    console.error('copyTextToClipboard failed:', err);
-    return false;
-  }
+export function buildEmbedSnippet(emoji: { prompt: string; image_url: string }, pageUrl: string): string {
+  const safePrompt = emoji.prompt.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  return `<a href="${pageUrl}" target="_blank" rel="noopener"><img src="${emoji.image_url}" alt="${safePrompt}" width="128" height="128" style="display:inline-block" /></a>`;
 }

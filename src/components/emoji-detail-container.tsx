@@ -5,7 +5,6 @@ import EmojiContainer from "@/components/emoji-container";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { performAction, toggleLike, getEmojisByBaseSlug } from "@/lib/api";
-import { shareEmojiNative } from "@/lib/sharing";
 import { Button } from "./ui/button";
 import {
   DownloadIcon,
@@ -347,8 +346,6 @@ export function EmojiDetailContainer({ emoji: initialEmoji }: EmojiDetailContain
   const [isLiking, setIsLiking] = useState(false);
   const [showCopied, setShowCopied] = useState(false);
   const [showPromptCopied, setShowPromptCopied] = useState(false);
-  const [showImageCopied, setShowImageCopied] = useState(false);
-  const [isCopyingImage, setIsCopyingImage] = useState(false);
   const [isGeneratorOpen, setIsGeneratorOpen] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
@@ -365,8 +362,6 @@ export function EmojiDetailContainer({ emoji: initialEmoji }: EmojiDetailContain
   const [refreshing, setRefreshing] = useState(false);
   const [refreshAttempted, setRefreshAttempted] = useState(false);
   const [isShareSheetOpen, setIsShareSheetOpen] = useState(false);
-  const [isSharing, setIsSharing] = useState(false);
-  const [showShared, setShowShared] = useState(false);
 
   // 获取变体 - 只在初始化时调用一次
   const fetchVariations = async () => {
@@ -543,48 +538,6 @@ export function EmojiDetailContainer({ emoji: initialEmoji }: EmojiDetailContain
     }
   };
 
-  // 复制图片到剪贴板
-  const handleCopyImage = async () => {
-    if (isCopyingImage || showImageCopied) return;
-    
-    setIsCopyingImage(true);
-    
-    try {
-      const response = await fetch(currentEmoji.image_url);
-      const blob = await response.blob();
-
-      // 检测是否支持剪贴板 API
-      if (navigator.clipboard && navigator.clipboard.write) {
-        try {
-          await navigator.clipboard.write([
-            new ClipboardItem({
-              [blob.type]: blob
-            })
-          ]);
-          
-          setIsCopyingImage(false);
-          setShowImageCopied(true);
-          setTimeout(() => setShowImageCopied(false), 2000);
-
-          // 异步提交行为数据
-          performAction(currentEmoji.slug, locale, 'copy', { type: 'image' }).catch(error => {
-            console.error('Failed to record image copy action:', error);
-          });
-          return;
-        } catch (clipboardError) {
-          console.log('Clipboard API failed, trying alternative method');
-        }
-      }
-
-      // 如果剪贴板不支持，提示用户长按保存
-      throw new Error('Clipboard not supported');
-    } catch (err) {
-      setIsCopyingImage(false);
-      console.error('Failed to copy image:', err);
-      // 对于不支持的情况，提示用户长按图片保存
-      alert(t('alert.longPressToSave'));
-    }
-  };
 
     // 处理长按图片保存到相册
   const handleImageLongPress = async (e: React.MouseEvent | React.TouchEvent) => {
@@ -648,28 +601,6 @@ export function EmojiDetailContainer({ emoji: initialEmoji }: EmojiDetailContain
       console.error('Failed to download emoji:', error);
     } finally {
       setIsDownloading(false);
-    }
-  };
-
-  // 处理分享：优先用 Web Share API L2 把图片当附件发，失败则打开 ShareSheet
-  const handleShare = async () => {
-    if (isSharing) return;
-    setIsSharing(true);
-    try {
-      const result = await shareEmojiNative(
-        currentEmoji,
-        t('sharing.defaultText', { prompt: currentEmoji.prompt }),
-        locale
-      );
-      if (result === 'shared') {
-        setShowShared(true);
-        setTimeout(() => setShowShared(false), 2000);
-      } else if (result === 'unsupported' || result === 'error') {
-        setIsShareSheetOpen(true);
-      }
-      // result === 'canceled' → 用户取消，什么都不做
-    } finally {
-      setIsSharing(false);
     }
   };
 
@@ -1096,70 +1027,14 @@ export function EmojiDetailContainer({ emoji: initialEmoji }: EmojiDetailContain
             {showRemixGenerator ? t('hideGenerator') : t('reGenmoji')}
           </Button>
 
-          {/* Share / Copy / Download 主 CTA */}
-          <div className="grid grid-cols-3 gap-3">
+          {/* 复制、发送、加进表情库都在 ShareSheet 里 */}
+          <div className="grid grid-cols-2 gap-3">
             <Button
-              className="w-full py-4 bg-primary text-primary-foreground hover:bg-primary/90 transition-all duration-200 relative"
-              onClick={handleShare}
-              disabled={isSharing}
+              className="w-full py-4 bg-primary text-primary-foreground hover:bg-primary/90 transition-all duration-200"
+              onClick={() => setIsShareSheetOpen(true)}
             >
-              <div
-                className={cn(
-                  "absolute inset-0 flex items-center justify-center rounded-md transition-all duration-300",
-                  showShared ? "opacity-100" : "opacity-0"
-                )}
-              >
-                <CheckIcon className="h-4 w-4" />
-                <span className="ml-2 text-sm font-medium">{t('share.shared')}</span>
-              </div>
-              <div
-                className={cn(
-                  "flex items-center transition-opacity duration-300",
-                  isSharing || showShared ? "opacity-0" : "opacity-100"
-                )}
-              >
-                <Share2Icon className="mr-2 h-3.5 w-3.5" />
-                {t('share.send')}
-              </div>
-              {isSharing && !showShared && (
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" />
-                </div>
-              )}
-            </Button>
-
-            <Button
-              variant="outline"
-              className="w-full text-muted-foreground hover:text-foreground py-4 bg-blue-500/5 hover:bg-blue-500/10 dark:bg-blue-500/10 dark:hover:bg-blue-500/20 border-blue-500/20 dark:border-blue-500/30 transition-all duration-200 relative"
-              onClick={handleCopyImage}
-              disabled={isCopyingImage || showImageCopied}
-            >
-              {/* 复制成功状态 */}
-              <div className={cn(
-                "absolute inset-0 flex items-center justify-center rounded-md transition-all duration-300",
-                showImageCopied ? "bg-green-500/20 opacity-100" : "opacity-0"
-              )}>
-                <CheckIcon className="h-4 w-4 text-green-600" />
-                <span className="ml-2 text-sm text-green-600 font-medium">{t('copied')}</span>
-              </div>
-              
-              {/* 复制中状态 */}
-              <div className={cn(
-                "absolute inset-0 flex items-center justify-center rounded-md transition-all duration-300",
-                isCopyingImage ? "bg-blue-500/20 opacity-100" : "opacity-0"
-              )}>
-                <div className="mr-2 h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" />
-                <span className="text-sm font-medium">{t('copying')}</span>
-              </div>
-              
-              {/* 默认状态 */}
-              <div className={cn(
-                "flex items-center transition-opacity duration-300",
-                (isCopyingImage || showImageCopied) ? "opacity-0" : "opacity-100"
-              )}>
-                <CopyIcon className="mr-2 h-3.5 w-3.5" />
-                {t('copyImage')}
-              </div>
+              <Share2Icon className="mr-2 h-3.5 w-3.5" />
+              {t('share.send')}
             </Button>
 
             <Button
@@ -1222,7 +1097,7 @@ export function EmojiDetailContainer({ emoji: initialEmoji }: EmojiDetailContain
       {/* </div> */}
 
       {isShareSheetOpen && (
-        <ShareSheet emoji={currentEmoji} open={isShareSheetOpen} onOpenChange={setIsShareSheetOpen} />
+        <ShareSheet emoji={currentEmoji} onClose={() => setIsShareSheetOpen(false)} />
       )}
     </div>
   );

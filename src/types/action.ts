@@ -17,6 +17,8 @@ export interface ActionDetails {
   description?: string;
   score?: number;
   comment?: string;
-  type?: 'link' | 'image' | 'prompt';
+  type?: 'link' | 'image' | 'prompt' | 'share';
+  /** What was done with the picture when type is 'share'. */
+  platform?: string;
   referrer?: string;
 } 

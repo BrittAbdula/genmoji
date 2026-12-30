@@ -228,43 +228,7 @@
       "copying": "复制中...",
       "share": {
         "title": "分享",
-        "send": "分享",
-        "shared": "已分享",
-        "sendInChat": "发到聊天",
-        "copyAndPaste": "复制粘贴",
-        "quickPost": "快速发帖",
-        "whatsapp": "WhatsApp",
-        "telegram": "Telegram",
-        "messenger": "Messenger",
-        "signal": "Signal",
-        "discord": "Discord",
-        "x": "X",
-        "reddit": "Reddit",
-        "pinterest": "Pinterest",
-        "facebook": "Facebook",
-        "linkedin": "LinkedIn",
-        "instagram": "Instagram",
-        "imgur": "Imgur",
-        "wechat": "微信",
-        "twitter": "Twitter",
-        "email": "邮件",
-        "iosHint": "选 iMessage 或 WhatsApp，图片会作为贴纸/媒体附件直接进入聊天。",
-        "androidHint": "选 WhatsApp、Telegram 或 Messenger，图片会作为媒体附件直接发送。",
-        "desktopHint": "复制图片后粘贴到任何聊天应用即可。",
-        "discordTooltip": "图片已复制 — 粘贴到任意 Discord 频道。",
-        "signalTooltip": "图片已复制 — 粘贴到任意 Signal 聊天。",
-        "imageCopied": "图片已复制",
-        "linkCopied": "链接已复制",
-        "shareFailed": "无法打开分享面板 — 试试复制图片。",
-        "shareCanceled": "已取消分享"
-      },
-      "sharing": {
-        "defaultText": "看看我用 Genmoji Online 制作的这个超棒的 genmoji！",
-        "hashtags": [
-          "Genmoji",
-          "AIGenmoji",
-          "自定义Genmoji"
-        ]
+        "send": "分享"
       },
       "alert": {
         "instagramShare": "图片已下载！您现在可以在 Instagram 上分享：\n1. 打开 Instagram\n2. 创建新帖子\n3. 选择已下载的图片\n4. 添加提示词作为说明",

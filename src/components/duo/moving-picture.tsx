@@ -2,9 +2,18 @@
 
 import { useEffect, useRef } from 'react';
 import { useReducedMotion } from 'framer-motion';
+import { cn } from '@/lib/utils';
+
+interface MovingPictureProps {
+  src: string;
+  alt: string;
+  className?: string;
+  /** Lets people hold or drag the picture to copy, save or send it. */
+  pressable?: boolean;
+}
 
 /** An animated picture that shows only its first frame to people who asked their device for less motion. */
-export function MovingPicture({ src, alt, className }: { src: string; alt: string; className?: string }) {
+export function MovingPicture({ src, alt, className, pressable = false }: MovingPictureProps) {
   const still = useReducedMotion();
   const canvas = useRef<HTMLCanvasElement>(null);
 
@@ -22,7 +31,17 @@ export function MovingPicture({ src, alt, className }: { src: string; alt: strin
     return () => { image.onload = null; };
   }, [still, src]);
 
-  if (still) return <canvas ref={canvas} role={alt ? 'img' : undefined} aria-label={alt || undefined} className={className} />;
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={src} alt={alt} draggable={false} className={className} />;
+  const image = (name: string, look?: string) => <img src={src} alt={name} draggable={pressable} className={look} />;
+  if (!still) return image(alt, className);
+
+  const frame = <canvas ref={canvas} role={alt ? 'img' : undefined} aria-label={alt || undefined} className={pressable ? 'size-full object-contain' : className} />;
+  if (!pressable) return frame;
+  // A canvas cannot be held to save it, so the real picture lies on top, unseen.
+  return (
+    <div className={cn('relative', className)}>
+      {frame}
+      {image('', 'absolute inset-0 size-full opacity-0')}
+    </div>
+  );
 }

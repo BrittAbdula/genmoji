@@ -541,43 +541,7 @@
       "copying": "Copie en cours...",
       "share": {
         "title": "Partager",
-        "send": "Envoyer",
-        "shared": "Partagé",
-        "sendInChat": "Envoyer dans un chat",
-        "copyAndPaste": "Copier-coller",
-        "quickPost": "Publication rapide",
-        "whatsapp": "WhatsApp",
-        "telegram": "Telegram",
-        "messenger": "Messenger",
-        "signal": "Signal",
-        "discord": "Discord",
-        "x": "X",
-        "reddit": "Reddit",
-        "pinterest": "Pinterest",
-        "facebook": "Facebook",
-        "linkedin": "LinkedIn",
-        "instagram": "Instagram",
-        "imgur": "Imgur",
-        "wechat": "WeChat",
-        "twitter": "Twitter",
-        "email": "E-mail",
-        "iosHint": "Choisissez iMessage ou WhatsApp — l'image arrive comme sticker / pièce jointe.",
-        "androidHint": "Choisissez WhatsApp, Telegram ou Messenger — l'image arrive comme pièce jointe.",
-        "desktopHint": "Copiez l'image, puis collez-la dans n'importe quelle app de chat.",
-        "discordTooltip": "Image copiée — collez-la dans n'importe quel salon Discord.",
-        "signalTooltip": "Image copiée — collez-la dans n'importe quelle conversation Signal.",
-        "imageCopied": "Image copiée",
-        "linkCopied": "Lien copié",
-        "shareFailed": "Impossible d'ouvrir le partage — essayez Copier l'image.",
-        "shareCanceled": "Partage annulé"
-      },
-      "sharing": {
-        "defaultText": "Découvrez ce superbe genmoji que j'ai créé avec Genmoji Online !",
-        "hashtags": [
-          "Genmoji",
-          "GemojiIA",
-          "GemojiPersonnalisé"
-        ]
+        "send": "Envoyer"
       },
       "alert": {
         "instagramShare": "Image téléchargée ! Vous pouvez maintenant la partager sur Instagram :\n1. Ouvrez Instagram\n2. Créez un nouveau post\n3. Sélectionnez l'image téléchargée\n4. Ajoutez le prompt comme légende",

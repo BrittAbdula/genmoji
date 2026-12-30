@@ -535,44 +535,7 @@
       "copying": "コピー中...",
       "share": {
         "title": "共有",
-        "send": "送信",
-        "shared": "共有しました",
-        "sendInChat": "チャットに送る",
-        "copyAndPaste": "コピーして貼り付け",
-        "quickPost": "クイック投稿",
-        "whatsapp": "WhatsApp",
-        "telegram": "Telegram",
-        "messenger": "Messenger",
-        "signal": "Signal",
-        "discord": "Discord",
-        "x": "X",
-        "reddit": "Reddit",
-        "pinterest": "Pinterest",
-        "facebook": "Facebook",
-        "linkedin": "LinkedIn",
-        "instagram": "Instagram",
-        "imgur": "Imgur",
-        "wechat": "WeChat",
-        "twitter": "Twitter",
-        "email": "メール",
-        "iosHint": "iMessage または WhatsApp を選ぶと、画像がステッカー / 添付ファイルとしてそのまま届きます。",
-        "androidHint": "WhatsApp、Telegram、Messenger を選ぶと、画像が添付ファイルとしてそのまま届きます。",
-        "desktopHint": "画像をコピーして、お好きなチャットアプリに貼り付けてください。",
-        "discordTooltip": "画像をコピーしました — Discord のチャンネルに貼り付けてください。",
-        "signalTooltip": "画像をコピーしました — Signal のチャットに貼り付けてください。",
-        "imageCopied": "画像をコピーしました",
-        "linkCopied": "リンクをコピーしました",
-        "shareFailed": "共有を開けませんでした — 画像をコピーしてみてください。",
-        "shareCanceled": "共有をキャンセルしました",
-        "defaultText": "Genmoji オンラインで作った素敵な絵文字をチェックしてください！ ✨"
-      },
-      "sharing": {
-        "defaultText": "Genmoji オンラインで作成した素敵な絵文字をチェックしてください！",
-        "hashtags": [
-          "Genmoji",
-          "AI絵文字",
-          "カスタム絵文字"
-        ]
+        "send": "送信"
       },
       "alert": {
         "instagramShare": "画像をダウンロードしました！Instagramで共有できます：\n1. Instagramを開く\n2. 新しい投稿を作成\n3. ダウンロードした画像を選択\n4. プロンプトをキャプションとして追加",
