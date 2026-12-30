@@ -10,7 +10,7 @@ import { Band } from '@/components/site/blocks';
 import { siteConfig } from '@/lib/config';
 import { tryPictures } from '@/lib/pictures';
 import { pageMetadata } from '@/lib/seo';
-import { STYLES } from '@/lib/styles';
+import { STYLES, styleImage } from '@/lib/styles';
 
 export const runtime = 'edge';
 
@@ -53,7 +53,7 @@ export default async function StylePage({ params, searchParams }: Props) {
         title={copy.detail.styles.title(name)}
         intro={locale === 'en' ? known.seoDescription : copy.detail.styles.intro(name)}
         // eslint-disable-next-line @next/next/no-img-element
-        art={<img src={known.image} alt={name} width={176} height={176} className="hidden size-44 shrink-0 rounded-[2rem] object-contain sm:block" />}
+        art={<img src={styleImage(style)} alt={name} width={176} height={176} className="hidden size-44 shrink-0 rounded-[2rem] object-contain sm:block" />}
       />
       <MakerForm copy={copy} model={style} path={path} prompt={typeof prompt === 'string' ? prompt.slice(0, 200) : undefined} />
       {!!known.subStyles && (

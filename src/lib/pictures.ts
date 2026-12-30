@@ -12,6 +12,9 @@ export interface Pictures {
   end: boolean;
 }
 
+/** The image host makes smaller copies on request. The original weighs three times as much. */
+export const smallPicture = (url: string) => url.replace(/\/public$/, '/w=320');
+
 export async function getPictures(query: Query, locale: string, sort: Sort, offset = 0, limit = 36): Promise<Pictures> {
   const rows = await getEmojis(offset, limit, locale, { ...query, sort, isIndexable: true });
   return { emojis: filterSfw(rows).filter((e) => e.image_url), read: offset + rows.length, end: rows.length < limit };

@@ -3,6 +3,7 @@ import { ChevronRight } from 'lucide-react';
 import { JsonLd } from '@/components/site/blocks';
 import { Link } from '@/i18n/routing';
 import { buildCanonicalUrl } from '@/lib/seo';
+import { smallPicture } from '@/lib/pictures';
 import { cn } from '@/lib/utils';
 import type { Emoji } from '@/types/emoji';
 import { getLibraryCopy } from './copy';
@@ -61,8 +62,8 @@ export function EmojiTile({ emoji, eager }: { emoji: Emoji; eager?: boolean }) {
       <span className="grid aspect-square place-items-center overflow-hidden rounded-[1.75rem] bg-brand-soft p-4 transition-colors group-hover:bg-brand-sky">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={emoji.image_url}
-          alt={`${emoji.prompt} genmoji`}
+          src={smallPicture(emoji.image_url)}
+          alt={emoji.prompt ? `${emoji.prompt} genmoji` : 'Genmoji'}
           width={200}
           height={200}
           loading={eager ? 'eager' : 'lazy'}

@@ -1,5 +1,5 @@
 import { CATEGORY_LABELS } from '@/lib/categories';
-import { STYLES } from '@/lib/styles';
+import { STYLES, styleImage } from '@/lib/styles';
 import { getEmojiGroups } from '@/lib/api';
 import type { LibraryCopy } from './copy';
 import type { Card } from './parts';
@@ -35,8 +35,9 @@ export function nameOf(list: List, slug: string, copy: LibraryCopy, t: Translate
 function artOf(list: List, slug: string) {
   if (list === 'category') return CATEGORY_LABELS[slug]?.emoji ?? '🎨';
   if (list === 'color') return <Swatch name={slug} />;
-  const style = STYLES.find((s) => s.id === slug) ?? STYLES.flatMap((s) => s.subStyles ?? []).find((s) => s.id === slug);
-  return style ? <Picture src={style.image} /> : '🎨';
+  if (STYLES.some((s) => s.id === slug)) return <Picture src={styleImage(slug)} />;
+  const sub = STYLES.flatMap((s) => s.subStyles ?? []).find((s) => s.id === slug);
+  return sub ? <Picture src={sub.image} /> : '🎨';
 }
 
 const FIELD = { category: 'categories', color: 'colors', model: 'models' } as const;
@@ -53,7 +54,7 @@ export async function groupCards(list: List, locale: string, copy: LibraryCopy, 
 }
 
 export const styleCards = (t: Translate): Card[] =>
-  STYLES.map((s) => ({ href: `/styles/${s.id}`, name: styleName(t, s.id), note: t(`${s.id}.description`), art: <Picture src={s.image} /> }));
+  STYLES.map((s) => ({ href: `/styles/${s.id}`, name: styleName(t, s.id), note: t(`${s.id}.description`), art: <Picture src={styleImage(s.id)} /> }));
 
 export const promptCards = (copy: LibraryCopy): Card[] =>
   Object.keys(copy.categories).map((slug) => ({ href: `/prompts/${slug}`, name: copy.categories[slug], art: artOf('category', slug) }));
