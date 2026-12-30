@@ -6,7 +6,7 @@
 
 - Photo to emoji: one selfie becomes a 3D character that can turn into any of 30 emoji. Alone you get a still picture; with a friend each emoji becomes a GIF of the two of you.
 - Text to emoji: describe an idea, choose one of 16 drawing styles, download the picture. Needs a free account, 3 a day.
-- Free: 40 pictures or GIFs on each board, no account.
+- Free: 6 pictures or GIFs on each board, no account.
 - Pro: $5.99 a month or $45.99 a year for 1,000 credits a month. A GIF takes 20 credits, a still picture 10, a typed emoji 1. Typed emoji can be private.
 - Genmoji Online is not made by Apple. Apple's own Genmoji needs an iPhone 15 Pro or newer; this site only needs a browser.
 

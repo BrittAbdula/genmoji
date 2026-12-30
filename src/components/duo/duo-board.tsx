@@ -235,7 +235,7 @@ export function DuoBoard({ code, token, copy, onLeave }: DuoBoardProps) {
                     );
                   })}
                 </div>
-                {free && board.left <= 10 && <p className="mt-3 text-center text-sm text-muted-foreground">{copy.left(board.left)}</p>}
+                {free && <p className="mt-3 text-center text-sm text-muted-foreground">{copy.left(board.left)}</p>}
                 {!free && isPro && <p className="mt-3 text-center text-sm text-muted-foreground">{copy.onCredits(credits)}</p>}
                 {!free && !isPro && (
                   <section className="mt-5 rounded-[2rem] bg-brand-sun px-6 py-6 text-center text-coal">

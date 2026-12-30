@@ -48,7 +48,7 @@ const zh = {
   retry: '重试',
   left: (n: number) => `这个表情板还能画 ${n} 个`,
   goPro: '用 Pro 继续画',
-  usedUpTitle: '40 张免费图画完了',
+  usedUpTitle: '免费图画完了',
   usedUpBody: '画好的都还在，随时能发。想接着画，用 Pro 点数就行，朋友也能看到。',
   onCredits: (left: number) => `正在用 Pro 点数：动图 20 点，静态图 10 点。还剩 ${left} 点`,
 
@@ -123,7 +123,7 @@ const en: typeof zh = {
   retry: 'Retry',
   left: (n) => `${n} left in this board`,
   goPro: 'Keep drawing with Pro',
-  usedUpTitle: 'That was all 40 free pictures',
+  usedUpTitle: 'That was your last free picture',
   usedUpBody: 'Everything you made stays here, ready to send. To draw more, use Pro credits. Your friend sees the results too.',
   onCredits: (left) => `Using Pro credits: 20 for a GIF, 10 for a still. ${left} left`,
 
@@ -198,7 +198,7 @@ const ja: typeof zh = {
   retry: '再試行',
   left: (n) => `このボードで描けるのはあと${n}個`,
   goPro: 'Proで続けて描く',
-  usedUpTitle: '無料の40枚を使い切りました',
+  usedUpTitle: '無料分を使い切りました',
   usedUpBody: '描いたものはそのまま残り、いつでも送れます。続きはProのクレジットで。友だちにも表示されます。',
   onCredits: (left) => `Proのクレジットを使用中：GIFは20、静止画は10。残り${left}`,
 
@@ -273,7 +273,7 @@ const fr: typeof zh = {
   retry: 'Réessayer',
   left: (n) => `Encore ${n} dans ce tableau`,
   goPro: 'Continuer avec Pro',
-  usedUpTitle: 'Vos 40 images gratuites sont faites',
+  usedUpTitle: 'Vos images gratuites sont épuisées',
   usedUpBody: 'Tout reste ici, prêt à être envoyé. Pour continuer, utilisez des crédits Pro. Votre ami voit aussi le résultat.',
   onCredits: (left) => `Crédits Pro utilisés : 20 par GIF, 10 par image fixe. Il en reste ${left}`,
 

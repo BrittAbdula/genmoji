@@ -1,3 +1,4 @@
+import { FREE_PICTURES } from '@/lib/free-pictures';
 import type { EmojiKey } from './emojis';
 
 /** Text of the homepage. It sits next to the page because no other page needs it. */
@@ -101,7 +102,7 @@ const en: HomeCopy = {
   faqTitle: 'Questions people ask',
   faq: [
     { question: 'How do I make an emoji of myself?', answer: 'Pick one of the 30 emoji above, add a clear photo of your face and type your name. About half a minute later you have an avatar, and every emoji you tap turns into you.' },
-    { question: 'Is it really free?', answer: 'Yes. Each board comes with 40 free pictures and you don’t need an account. If you want to keep drawing after that, Pro costs $5.99 a month.' },
+    { question: 'Is it really free?', answer: `Yes. Each board comes with ${FREE_PICTURES} free pictures and you don’t need an account. If you want to keep drawing after that, Pro costs $5.99 a month.` },
     { question: 'How is this different from Apple’s Genmoji?', answer: 'Apple’s Genmoji needs Apple Intelligence. On an iPhone, that means a 15 Pro or newer. Genmoji Online runs in the browser on any phone or computer. Each of you adds your own photo from your own phone, and pictures of two people come out as moving GIFs. We’re an independent site and not affiliated with Apple.' },
     { question: 'What happens to my photo?', answer: 'It goes to a third-party image service that draws your avatar, and it is deleted after 24 hours. We don’t keep the photo. The avatar and emoji stay on your board, which only opens with its link, until you delete the board.' },
     { question: 'Can I use the emoji in WhatsApp, iMessage or Discord?', answer: 'Yes. Emoji of one person are PNG images and emoji of two people are GIFs, both with a transparent background. Send them from the board or save them and attach them like any picture.' },
@@ -171,7 +172,7 @@ const zh: HomeCopy = {
   faqTitle: '大家常问的',
   faq: [
     { question: '怎么把自己做成表情包？', answer: '在上面的 30 个表情里选一个，传一张清楚的正脸照，写上名字。大约半分钟头像就画好了，之后点哪个表情，你就变成哪个。' },
-    { question: '真的免费吗？', answer: '免费。每个表情板可以免费画 40 张，不用注册。画完还想接着画，可以开通 Pro，每月 5.99 美元。' },
+    { question: '真的免费吗？', answer: `免费。每个表情板可以免费画 ${FREE_PICTURES} 张，不用注册。画完还想接着画，可以开通 Pro，每月 5.99 美元。` },
     { question: '和苹果的 Genmoji 有什么不同？', answer: '苹果的 Genmoji 要用 Apple 智能，也就是 iPhone 15 Pro 或更新的机型。Genmoji Online 用浏览器就能打开，手机电脑都行。你和朋友各自在自己的手机上传照片，两个人的表情是会动的 GIF。我们是独立网站，和苹果公司没有关系。' },
     { question: '我的照片会怎么处理？', answer: '照片会发给第三方图像服务来画头像，24 小时后删除，我们不保存原图。头像和表情留在你的表情板里，只有拿到链接的人能打开，你也可以随时删除整个表情板。' },
     { question: '做好的表情能发到微信、QQ、WhatsApp 吗？', answer: '可以。一个人的表情是 PNG 图片，两个人的是 GIF 动图，背景都是透明的。在表情板里直接发送，或者存下来当图片发。' },
@@ -241,7 +242,7 @@ const ja: HomeCopy = {
   faqTitle: 'よくある質問',
   faq: [
     { question: '自分の絵文字はどうやって作りますか？', answer: '上の30種類から絵文字を選び、顔がはっきり写った写真を追加して名前を入力します。約30秒でアバターができ、タップした絵文字に変身します。' },
-    { question: '本当に無料ですか？', answer: 'はい。ボードごとに40枚まで無料で、アカウントも不要です。続けて描きたい場合は、月額5.99ドルのProがあります。' },
+    { question: '本当に無料ですか？', answer: `はい。ボードごとに${FREE_PICTURES}枚まで無料で、アカウントも不要です。続けて描きたい場合は、月額5.99ドルのProがあります。` },
     { question: 'AppleのGenmojiとの違いは？', answer: 'AppleのGenmojiにはApple Intelligenceが必要で、iPhone 15 Pro以降が対象です。Genmoji Onlineはブラウザで動くので、どのスマホやパソコンでも使えます。それぞれが自分のスマホから写真を追加し、ふたりの絵文字は動くGIFになります。当サイトは独立したサイトで、Appleとは関係ありません。' },
     { question: '写真はどうなりますか？', answer: 'アバターを描くために外部の画像サービスへ送られ、24時間後に削除されます。当サイトには保存しません。アバターと絵文字はリンクを知っている人だけが開けるボードに残り、ボードごといつでも削除できます。' },
     { question: 'LINEやWhatsAppで使えますか？', answer: 'はい。ひとりの絵文字はPNG、ふたりの絵文字はGIFで、どちらも背景は透明です。ボードから送るか、保存して画像として送れます。' },
@@ -312,7 +313,7 @@ const fr: HomeCopy = {
   faqTitle: 'Questions fréquentes',
   faq: [
     { question: 'Comment créer un emoji de moi ?', answer: 'Choisissez l’un des 30 emojis ci-dessus, ajoutez une photo nette de votre visage et indiquez votre prénom. Votre avatar est prêt en une demi-minute environ, puis chaque emoji touché prend votre visage.' },
-    { question: 'Est-ce vraiment gratuit ?', answer: 'Oui. Chaque tableau comprend 40 images gratuites, sans compte. Pour continuer au-delà, l’offre Pro coûte 5,99 $ par mois.' },
+    { question: 'Est-ce vraiment gratuit ?', answer: `Oui. Chaque tableau comprend ${FREE_PICTURES} images gratuites, sans compte. Pour continuer au-delà, l’offre Pro coûte 5,99 $ par mois.` },
     { question: 'Quelle différence avec le Genmoji d’Apple ?', answer: 'Le Genmoji d’Apple nécessite Apple Intelligence, donc un iPhone 15 Pro ou plus récent. Genmoji Online fonctionne dans le navigateur, sur tous les téléphones et ordinateurs. Chacun ajoute sa photo depuis son propre téléphone, et les images à deux sont des GIF animés. Notre site est indépendant et n’est pas affilié à Apple.' },
     { question: 'Que devient ma photo ?', answer: 'Elle est envoyée à un service d’images tiers qui dessine votre avatar, puis supprimée après 24 heures. Nous ne la conservons pas. L’avatar et les emojis restent sur votre tableau, accessible uniquement par son lien, jusqu’à ce que vous le supprimiez.' },
     { question: 'Puis-je utiliser ces emojis dans WhatsApp ou iMessage ?', answer: 'Oui. Les emojis d’une personne sont des images PNG et ceux de deux personnes des GIF, tous sur fond transparent. Envoyez-les depuis le tableau ou enregistrez-les pour les joindre comme une photo.' },

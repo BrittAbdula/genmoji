@@ -1,4 +1,5 @@
 import type { Question } from '@/components/site/blocks';
+import { FREE_PICTURES } from '@/lib/free-pictures';
 
 export interface PricingCopy {
   metaTitle: string;
@@ -44,9 +45,9 @@ export interface PricingCopy {
 
 const en: PricingCopy = {
   metaTitle: 'Pricing: Free Emoji Maker and Pro | Genmoji Online',
-  metaDescription: 'Make 40 emoji and GIFs of you and a friend for free, without an account. Pro is $5.99 a month for 1,000 credits, or $45.99 a year. Cancel anytime.',
-  title: 'Start free. Go Pro when 40 isn’t enough.',
-  subtitle: 'Every board comes with 40 free pictures. Pro is for the two of you who can’t stop.',
+  metaDescription: `Make ${FREE_PICTURES} emoji and GIFs of you and a friend for free, without an account. Pro is $5.99 a month for 1,000 credits, or $45.99 a year. Cancel anytime.`,
+  title: `Start free. Go Pro when ${FREE_PICTURES} isn’t enough.`,
+  subtitle: `Every board comes with ${FREE_PICTURES} free pictures. Pro is for the two of you who can’t stop.`,
   monthly: 'Monthly',
   yearly: 'Yearly',
   save: (percent) => `Save ${percent}%`,
@@ -54,7 +55,7 @@ const en: PricingCopy = {
     name: 'Free',
     price: '$0',
     note: 'No account, no card',
-    features: ['40 pictures on every board, stills and GIFs', 'All 30 emoji, for both of you', 'No watermark', '3 emoji a day from a text description, with a free account'],
+    features: [`${FREE_PICTURES} pictures on every board, stills and GIFs`, 'All 30 emoji, for both of you', 'No watermark', '3 emoji a day from a text description, with a free account'],
     button: 'Make my emoji',
   },
   pro: {
@@ -62,7 +63,7 @@ const en: PricingCopy = {
     perMonth: 'a month',
     billedMonthly: 'Billed monthly',
     billedYearly: (total) => `${total} billed once a year`,
-    features: ['1,000 credits every month', 'Keep drawing on a board after its 40 free pictures', 'Keeps going on busy days, when free boards pause', 'Emoji made from text can stay private'],
+    features: ['1,000 credits every month', `Keep drawing on a board after its ${FREE_PICTURES} free pictures`, 'Keeps going on busy days, when free boards pause', 'Emoji made from text can stay private'],
     button: 'Get Pro',
     current: 'You have Pro',
   },
@@ -78,7 +79,7 @@ const en: PricingCopy = {
   },
   faqTitle: 'About paying',
   faq: [
-    { question: 'What counts as one of the 40 pictures?', answer: 'Every still or GIF you draw on a board, including redraws. Your avatars don’t count, and neither do pictures that fail.' },
+    { question: `What counts as one of the ${FREE_PICTURES} pictures?`, answer: 'Every still or GIF you draw on a board, including redraws. Your avatars don’t count, and neither do pictures that fail.' },
     { question: 'Does my friend need Pro too?', answer: 'No. If one of you has Pro, that person can keep drawing, and you both see the results on your shared board.' },
     { question: 'Do credits carry over?', answer: 'No. They refill every month on the day you subscribed, on the yearly plan too.' },
     { question: 'Can I cancel anytime?', answer: 'Yes, in your account. Pro stays on until the end of the time you’ve paid for, and you aren’t charged again.' },
@@ -89,7 +90,7 @@ const en: PricingCopy = {
     title: 'Your plan',
     signIn: 'Sign in to see your plan.',
     noPlan: 'You’re on the free plan',
-    noPlanBody: 'Every board comes with 40 free pictures.',
+    noPlanBody: `Every board comes with ${FREE_PICTURES} free pictures.`,
     seePlans: 'See what Pro adds',
     renews: (date) => `Renews on ${date}`,
     ends: (date) => `Ends on ${date}. You won’t be charged again.`,
@@ -128,9 +129,9 @@ const en: PricingCopy = {
 
 const zh: PricingCopy = {
   metaTitle: '价格：免费做表情包，Pro 每月 1000 点 | Genmoji Online',
-  metaDescription: '不用注册，免费做 40 张你和朋友的表情和动图。Pro 每月 5.99 美元，含 1000 点；按年付 45.99 美元。随时可以取消。',
-  title: '先免费玩，40\u00a0张不够再升级',
-  subtitle: '每个表情板都能免费画 40 张。Pro 留给停不下来的你俩。',
+  metaDescription: `不用注册，免费做 ${FREE_PICTURES} 张你和朋友的表情和动图。Pro 每月 5.99 美元，含 1000 点；按年付 45.99 美元。随时可以取消。`,
+  title: `先免费玩，${FREE_PICTURES}\u00a0张不够再升级`,
+  subtitle: `每个表情板都能免费画 ${FREE_PICTURES} 张。Pro 留给停不下来的你俩。`,
   monthly: '按月付',
   yearly: '按年付',
   save: (percent) => `省 ${percent}%`,
@@ -138,7 +139,7 @@ const zh: PricingCopy = {
     name: '免费',
     price: '$0',
     note: '不用注册，不用绑卡',
-    features: ['每个表情板 40 张，静态和动图都算', '30 个表情全开放，两个人都能用', '没有水印', '注册后每天可以打字生成 3 个表情'],
+    features: [`每个表情板 ${FREE_PICTURES} 张，静态和动图都算`, '30 个表情全开放，两个人都能用', '没有水印', '注册后每天可以打字生成 3 个表情'],
     button: '做我的表情',
   },
   pro: {
@@ -146,7 +147,7 @@ const zh: PricingCopy = {
     perMonth: '每月',
     billedMonthly: '按月扣款',
     billedYearly: (total) => `每年一次付 ${total}`,
-    features: ['每月 1000 点', '表情板的 40 张免费额度用完后，可以接着画', '高峰期免费表情板暂停时，你照样能画', '打字生成的表情可以设为私密'],
+    features: ['每月 1000 点', `表情板的 ${FREE_PICTURES} 张免费额度用完后，可以接着画`, '高峰期免费表情板暂停时，你照样能画', '打字生成的表情可以设为私密'],
     button: '开通 Pro',
     current: '你已经是 Pro',
   },
@@ -162,7 +163,7 @@ const zh: PricingCopy = {
   },
   faqTitle: '关于付款',
   faq: [
-    { question: '40 张是怎么算的？', answer: '在表情板上画的每张静态图或动图都算一张，重画也算。头像不算，画失败的也不算。' },
+    { question: `${FREE_PICTURES} 张是怎么算的？`, answer: '在表情板上画的每张静态图或动图都算一张，重画也算。头像不算，画失败的也不算。' },
     { question: '朋友也要开通 Pro 吗？', answer: '不用。你俩有一个人是 Pro，这个人就能接着画，画好的两个人都能在表情板上看到。' },
     { question: '没用完的点数会留到下个月吗？', answer: '不会。点数在每月的开通日补满，按年付也是每月补满。' },
     { question: '可以随时取消吗？', answer: '可以，在账户里就能取消。已经付过的时间内 Pro 照常可用，之后不再扣款。' },
@@ -173,7 +174,7 @@ const zh: PricingCopy = {
     title: '我的套餐',
     signIn: '登录后查看你的套餐。',
     noPlan: '你现在用的是免费版',
-    noPlanBody: '每个表情板都能免费画 40 张。',
+    noPlanBody: `每个表情板都能免费画 ${FREE_PICTURES} 张。`,
     seePlans: '看看 Pro 多了什么',
     renews: (date) => `${date} 续费`,
     ends: (date) => `${date} 到期，之后不再扣款`,
@@ -212,9 +213,9 @@ const zh: PricingCopy = {
 
 const ja: PricingCopy = {
   metaTitle: '料金：無料の絵文字メーカーとPro | Genmoji Online',
-  metaDescription: 'アカウントなしで、自分と友だちの絵文字とGIFを40枚まで無料で作成。Proは月額5.99ドルで1,000クレジット、年額45.99ドル。いつでも解約できます。',
-  title: 'まずは無料で。40枚で足りなくなったらPro。',
-  subtitle: 'どのボードも40枚まで無料。Proは、止まらなくなったふたりのために。',
+  metaDescription: `アカウントなしで、自分と友だちの絵文字とGIFを${FREE_PICTURES}枚まで無料で作成。Proは月額5.99ドルで1,000クレジット、年額45.99ドル。いつでも解約できます。`,
+  title: `まずは無料で。${FREE_PICTURES}枚で足りなくなったらPro。`,
+  subtitle: `どのボードも${FREE_PICTURES}枚まで無料。Proは、止まらなくなったふたりのために。`,
   monthly: '月払い',
   yearly: '年払い',
   save: (percent) => `${percent}%お得`,
@@ -222,7 +223,7 @@ const ja: PricingCopy = {
     name: '無料',
     price: '$0',
     note: 'アカウントもカードも不要',
-    features: ['ボードごとに40枚、静止画もGIFも', '30種類の絵文字をふたりとも使える', '透かしなし', '無料アカウントで、文章から1日3個まで作成'],
+    features: [`ボードごとに${FREE_PICTURES}枚、静止画もGIFも`, '30種類の絵文字をふたりとも使える', '透かしなし', '無料アカウントで、文章から1日3個まで作成'],
     button: '絵文字になる',
   },
   pro: {
@@ -230,7 +231,7 @@ const ja: PricingCopy = {
     perMonth: '/月',
     billedMonthly: '毎月のお支払い',
     billedYearly: (total) => `年に一度 ${total} のお支払い`,
-    features: ['毎月1,000クレジット', '無料の40枚を使い切ったボードでも描き続けられる', '混雑して無料ボードが止まる日も使える', '文章から作った絵文字を非公開にできる'],
+    features: ['毎月1,000クレジット', `無料の${FREE_PICTURES}枚を使い切ったボードでも描き続けられる`, '混雑して無料ボードが止まる日も使える', '文章から作った絵文字を非公開にできる'],
     button: 'Proにする',
     current: 'Proをご利用中です',
   },
@@ -246,7 +247,7 @@ const ja: PricingCopy = {
   },
   faqTitle: 'お支払いについて',
   faq: [
-    { question: '40枚には何が含まれますか？', answer: 'ボードで描いた静止画とGIFのすべてで、描き直しも1枚と数えます。アバターと、失敗した絵は数えません。' },
+    { question: `${FREE_PICTURES}枚には何が含まれますか？`, answer: 'ボードで描いた静止画とGIFのすべてで、描き直しも1枚と数えます。アバターと、失敗した絵は数えません。' },
     { question: '友だちもProが必要ですか？', answer: 'いいえ。どちらかがProなら、その人が描き続けられます。できた絵はふたりのボードに表示されます。' },
     { question: 'クレジットは繰り越せますか？', answer: '繰り越せません。毎月、登録した日に補充されます。年払いでも同じです。' },
     { question: 'いつでも解約できますか？', answer: 'はい、アカウントから解約できます。お支払い済みの期間が終わるまでProを使え、その後の請求はありません。' },
@@ -257,7 +258,7 @@ const ja: PricingCopy = {
     title: 'ご利用中のプラン',
     signIn: 'ログインするとプランを確認できます。',
     noPlan: '無料プランをご利用中です',
-    noPlanBody: 'どのボードも40枚まで無料です。',
+    noPlanBody: `どのボードも${FREE_PICTURES}枚まで無料です。`,
     seePlans: 'Proでできることを見る',
     renews: (date) => `${date} に更新`,
     ends: (date) => `${date} に終了。以降の請求はありません。`,
@@ -296,9 +297,9 @@ const ja: PricingCopy = {
 
 const fr: PricingCopy = {
   metaTitle: 'Tarifs : créateur d’emoji gratuit et Pro | Genmoji Online',
-  metaDescription: 'Créez 40 emojis et GIF de vous et d’un ami gratuitement, sans compte. Pro : 5,99 $ par mois pour 1 000 crédits, ou 45,99 $ par an. Résiliable à tout moment.',
-  title: 'Commencez gratuitement. Passez Pro si 40 images ne suffisent pas.',
-  subtitle: 'Chaque tableau comprend 40 images gratuites. Pro, c’est pour les duos qui ne s’arrêtent plus.',
+  metaDescription: `Créez ${FREE_PICTURES} emojis et GIF de vous et d’un ami gratuitement, sans compte. Pro : 5,99 $ par mois pour 1 000 crédits, ou 45,99 $ par an. Résiliable à tout moment.`,
+  title: `Commencez gratuitement. Passez Pro si ${FREE_PICTURES} images ne suffisent pas.`,
+  subtitle: `Chaque tableau comprend ${FREE_PICTURES} images gratuites. Pro, c’est pour les duos qui ne s’arrêtent plus.`,
   monthly: 'Par mois',
   yearly: 'Par an',
   save: (percent) => `−${percent} %`,
@@ -306,7 +307,7 @@ const fr: PricingCopy = {
     name: 'Gratuit',
     price: '0 $',
     note: 'Sans compte ni carte',
-    features: ['40 images par tableau, fixes ou animées', 'Les 30 emojis, pour vous deux', 'Sans filigrane', '3 emojis décrits par jour, avec un compte gratuit'],
+    features: [`${FREE_PICTURES} images par tableau, fixes ou animées`, 'Les 30 emojis, pour vous deux', 'Sans filigrane', '3 emojis décrits par jour, avec un compte gratuit'],
     button: 'Créer mon emoji',
   },
   pro: {
@@ -314,7 +315,7 @@ const fr: PricingCopy = {
     perMonth: 'par mois',
     billedMonthly: 'Facturé chaque mois',
     billedYearly: (total) => `${total} facturés une fois par an`,
-    features: ['1 000 crédits chaque mois', 'Continuez un tableau après ses 40 images gratuites', 'Disponible les jours d’affluence, quand les tableaux gratuits sont en pause', 'Les emojis décrits peuvent rester privés'],
+    features: ['1 000 crédits chaque mois', `Continuez un tableau après ses ${FREE_PICTURES} images gratuites`, 'Disponible les jours d’affluence, quand les tableaux gratuits sont en pause', 'Les emojis décrits peuvent rester privés'],
     button: 'Passer Pro',
     current: 'Vous êtes Pro',
   },
@@ -330,7 +331,7 @@ const fr: PricingCopy = {
   },
   faqTitle: 'À propos du paiement',
   faq: [
-    { question: 'Qu’est-ce qui compte dans les 40 images ?', answer: 'Chaque image fixe ou GIF dessiné sur un tableau, y compris les nouvelles versions. Les avatars et les images ratées ne comptent pas.' },
+    { question: `Qu’est-ce qui compte dans les ${FREE_PICTURES} images ?`, answer: 'Chaque image fixe ou GIF dessiné sur un tableau, y compris les nouvelles versions. Les avatars et les images ratées ne comptent pas.' },
     { question: 'Mon ami doit-il aussi être Pro ?', answer: 'Non. Si l’un de vous est Pro, cette personne peut continuer à dessiner et vous voyez tous les deux le résultat sur le tableau commun.' },
     { question: 'Les crédits sont-ils reportés ?', answer: 'Non. Ils sont renouvelés chaque mois à la date de votre abonnement, même avec l’offre annuelle.' },
     { question: 'Puis-je résilier à tout moment ?', answer: 'Oui, depuis votre compte. Pro reste actif jusqu’à la fin de la période payée, puis plus rien n’est prélevé.' },
@@ -341,7 +342,7 @@ const fr: PricingCopy = {
     title: 'Votre offre',
     signIn: 'Connectez-vous pour voir votre offre.',
     noPlan: 'Vous utilisez l’offre gratuite',
-    noPlanBody: 'Chaque tableau comprend 40 images gratuites.',
+    noPlanBody: `Chaque tableau comprend ${FREE_PICTURES} images gratuites.`,
     seePlans: 'Voir ce qu’ajoute Pro',
     renews: (date) => `Renouvellement le ${date}`,
     ends: (date) => `Se termine le ${date}. Plus aucun prélèvement ensuite.`,
