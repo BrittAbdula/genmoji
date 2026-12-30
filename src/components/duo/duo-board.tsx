@@ -73,7 +73,7 @@ export function DuoBoard({ code, token, copy, onLeave }: DuoBoardProps) {
       await action();
     } catch (e) {
       const reason = (e as Error)?.message;
-      setNotice({ text: errorText(copy, e), pro: reason === 'room_limit' || reason === 'daily_limit' });
+      setNotice({ text: errorText(copy, e), pro: ['room_limit', 'pair_only', 'daily_limit'].includes(reason) });
     }
   };
 
@@ -115,7 +115,9 @@ export function DuoBoard({ code, token, copy, onLeave }: DuoBoardProps) {
   const needed = who === 'duo' ? [host, guest] : [person];
   const ready = needed.every((m) => pictureSrc(m?.avatar));
   const stuck = needed.some((m) => m && m.avatar.status === 'failed' && !m.avatar.file);
-  const free = board.left > 0;
+  const left = who === 'duo' ? board.left : board.leftSolo;
+  const free = left > 0;
+  const kept = board.left > left;
   const pictures = board.images.filter((i) => i.who === who);
   const drawing = pictures.filter((i) => i.status === 'drawing').length;
   const charOf = (key: string) => board.emojis.find((e) => e.key === key)?.char ?? '';
@@ -235,13 +237,20 @@ export function DuoBoard({ code, token, copy, onLeave }: DuoBoardProps) {
                     );
                   })}
                 </div>
-                {free && <p className="mt-3 text-center text-sm text-muted-foreground">{copy.left(board.left)}</p>}
+                {free && <p className="mt-3 text-center text-sm text-muted-foreground">{kept ? copy.leftAndOne(left) : copy.left(left)}</p>}
                 {!free && isPro && <p className="mt-3 text-center text-sm text-muted-foreground">{copy.onCredits(credits)}</p>}
                 {!free && !isPro && (
                   <section className="mt-5 rounded-[2rem] bg-brand-sun px-6 py-6 text-center text-coal">
-                    <h2 className="font-display text-xl font-semibold">{copy.usedUpTitle}</h2>
-                    <p className="mx-auto mt-1 max-w-sm text-pretty">{copy.usedUpBody}</p>
-                    <Button asChild className="mt-4 h-12 rounded-full bg-coal px-7 text-base text-white hover:bg-coal/85"><Link href="/pricing">{copy.goPro}</Link></Button>
+                    <h2 className="font-display text-xl font-semibold">{kept ? copy.keptTitle : copy.usedUpTitle}</h2>
+                    <p className="mx-auto mt-1 max-w-sm text-pretty">{!kept ? copy.usedUpBody : guest ? copy.keptBody : copy.keptBodyAlone}</p>
+                    {kept ? (
+                      <>
+                        {guest && <Button className="mt-4 h-12 rounded-full bg-coal px-7 text-base text-white hover:bg-coal/85" onClick={() => { setTab('duo'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>{copy.keptButton}</Button>}
+                        <Link href="/pricing" className="mt-3 inline-block rounded-sm px-2 py-1 text-sm underline underline-offset-4">{copy.goPro}</Link>
+                      </>
+                    ) : (
+                      <Button asChild className="mt-4 h-12 rounded-full bg-coal px-7 text-base text-white hover:bg-coal/85"><Link href="/pricing">{copy.goPro}</Link></Button>
+                    )}
                   </section>
                 )}
                 {ready && !guest && inviteBlock}

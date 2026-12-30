@@ -79,7 +79,7 @@ const en: PricingCopy = {
   },
   faqTitle: 'About paying',
   faq: [
-    { question: `What counts as one of the ${FREE_PICTURES} pictures?`, answer: 'Every still or GIF you draw on a board, including redraws. Your avatars don’t count, and neither do pictures that fail.' },
+    { question: `What counts as one of the ${FREE_PICTURES} pictures?`, answer: 'Every still or GIF you draw on a board, including redraws. Your avatars don’t count, and neither do pictures that fail. One of them is kept for a picture of the two of you, so playing alone never uses it up.' },
     { question: 'Does my friend need Pro too?', answer: 'No. If one of you has Pro, that person can keep drawing, and you both see the results on your shared board.' },
     { question: 'Do credits carry over?', answer: 'No. They refill every month on the day you subscribed, on the yearly plan too.' },
     { question: 'Can I cancel anytime?', answer: 'Yes, in your account. Pro stays on until the end of the time you’ve paid for, and you aren’t charged again.' },
@@ -163,7 +163,7 @@ const zh: PricingCopy = {
   },
   faqTitle: '关于付款',
   faq: [
-    { question: `${FREE_PICTURES} 张是怎么算的？`, answer: '在表情板上画的每张静态图或动图都算一张，重画也算。头像不算，画失败的也不算。' },
+    { question: `${FREE_PICTURES} 张是怎么算的？`, answer: '在表情板上画的每张静态图或动图都算一张，重画也算。头像不算，画失败的也不算。其中一张专门留给你俩的合照，一个人玩不会用掉它。' },
     { question: '朋友也要开通 Pro 吗？', answer: '不用。你俩有一个人是 Pro，这个人就能接着画，画好的两个人都能在表情板上看到。' },
     { question: '没用完的点数会留到下个月吗？', answer: '不会。点数在每月的开通日补满，按年付也是每月补满。' },
     { question: '可以随时取消吗？', answer: '可以，在账户里就能取消。已经付过的时间内 Pro 照常可用，之后不再扣款。' },
@@ -247,7 +247,7 @@ const ja: PricingCopy = {
   },
   faqTitle: 'お支払いについて',
   faq: [
-    { question: `${FREE_PICTURES}枚には何が含まれますか？`, answer: 'ボードで描いた静止画とGIFのすべてで、描き直しも1枚と数えます。アバターと、失敗した絵は数えません。' },
+    { question: `${FREE_PICTURES}枚には何が含まれますか？`, answer: 'ボードで描いた静止画とGIFのすべてで、描き直しも1枚と数えます。アバターと、失敗した絵は数えません。そのうち1枚はふたりの絵のためにとってあり、ひとりで遊んでもなくなりません。' },
     { question: '友だちもProが必要ですか？', answer: 'いいえ。どちらかがProなら、その人が描き続けられます。できた絵はふたりのボードに表示されます。' },
     { question: 'クレジットは繰り越せますか？', answer: '繰り越せません。毎月、登録した日に補充されます。年払いでも同じです。' },
     { question: 'いつでも解約できますか？', answer: 'はい、アカウントから解約できます。お支払い済みの期間が終わるまでProを使え、その後の請求はありません。' },
@@ -331,7 +331,7 @@ const fr: PricingCopy = {
   },
   faqTitle: 'À propos du paiement',
   faq: [
-    { question: `Qu’est-ce qui compte dans les ${FREE_PICTURES} images ?`, answer: 'Chaque image fixe ou GIF dessiné sur un tableau, y compris les nouvelles versions. Les avatars et les images ratées ne comptent pas.' },
+    { question: `Qu’est-ce qui compte dans les ${FREE_PICTURES} images ?`, answer: 'Chaque image fixe ou GIF dessiné sur un tableau, y compris les nouvelles versions. Les avatars et les images ratées ne comptent pas. L’une d’elles est gardée pour une image de vous deux : jouer seul ne l’utilise pas.' },
     { question: 'Mon ami doit-il aussi être Pro ?', answer: 'Non. Si l’un de vous est Pro, cette personne peut continuer à dessiner et vous voyez tous les deux le résultat sur le tableau commun.' },
     { question: 'Les crédits sont-ils reportés ?', answer: 'Non. Ils sont renouvelés chaque mois à la date de votre abonnement, même avec l’offre annuelle.' },
     { question: 'Puis-je résilier à tout moment ?', answer: 'Oui, depuis votre compte. Pro reste actif jusqu’à la fin de la période payée, puis plus rien n’est prélevé.' },

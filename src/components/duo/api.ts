@@ -21,7 +21,10 @@ export interface Board {
   members: { role: Role; name: string; avatar: Picture }[];
   emojis: { key: string; char: string }[];
   images: (Picture & { who: Who; emoji: string })[];
+  /** Free pictures left for the two together. One of them is kept for that until it is drawn. */
   left: number;
+  /** Free pictures left for one person alone. */
+  leftSolo: number;
 }
 
 export interface Invite {
