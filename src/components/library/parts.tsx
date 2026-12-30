@@ -19,13 +19,13 @@ export function PageCrumbs({ locale, crumbs }: { locale: string; crumbs: Crumb[]
         '@type': 'BreadcrumbList',
         itemListElement: trail.map((crumb, i) => ({ '@type': 'ListItem', position: i + 1, name: crumb.name, item: buildCanonicalUrl(crumb.path, locale) })),
       }} />
-      <ol className="flex flex-wrap items-center gap-1 text-sm font-medium">
+      <ol className="flex items-center gap-1 text-sm font-medium">
         {trail.map((crumb, i) => (
-          <li key={crumb.path} className="flex min-w-0 items-center gap-1">
+          <li key={crumb.path} className={cn('flex items-center gap-1', i < trail.length - 1 ? 'shrink-0' : 'min-w-0')}>
             {i > 0 && <ChevronRight className="size-4 shrink-0 opacity-60" aria-hidden />}
             {i < trail.length - 1
               ? <Link href={crumb.path} className="rounded py-1 underline-offset-4 hover:underline">{crumb.name}</Link>
-              : <span aria-current="page" className="max-w-[16rem] truncate py-1 opacity-75">{crumb.name}</span>}
+              : <span aria-current="page" className="truncate py-1 opacity-75">{crumb.name}</span>}
           </li>
         ))}
       </ol>
