@@ -12,12 +12,16 @@ interface PhotoFormProps {
   copy: DuoCopy;
   submitLabel: string;
   note?: string;
+  /** What to see before a photo is picked. The form follows once there is one. */
+  intro?: ReactNode;
+  /** The button below the intro. It asks for the photo. */
+  introLabel?: string;
   /** Shown next to the photo circle, as the other half of the pair. */
   beside?: ReactNode;
   onSubmit: (photo: Blob, name: string) => Promise<void>;
 }
 
-export function PhotoForm({ copy, submitLabel, note, beside, onSubmit }: PhotoFormProps) {
+export function PhotoForm({ copy, submitLabel, note, intro, introLabel, beside, onSubmit }: PhotoFormProps) {
   const id = useId();
   const [photo, setPhoto] = useState<Blob | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -55,6 +59,25 @@ export function PhotoForm({ copy, submitLabel, note, beside, onSubmit }: PhotoFo
       setBusy(false);
     }
   };
+
+  if (intro && !photo) {
+    return (
+      <div className="mx-auto flex w-full max-w-sm flex-col items-center gap-3 text-center">
+        <label htmlFor={`${id}-photo`} className="block w-full max-w-[20rem] cursor-pointer">{intro}</label>
+        <label
+          htmlFor={`${id}-photo`}
+          className="flex h-14 w-full max-w-xs cursor-pointer items-center justify-center gap-2 rounded-full bg-ink px-6 text-lg font-semibold text-paper transition-transform focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 active:scale-[0.97]"
+        >
+          <input id={`${id}-photo`} type="file" accept="image/*" className="sr-only" onChange={(e) => choose(e.target.files?.[0])} />
+          <Camera className="size-5" aria-hidden />
+          {introLabel}
+        </label>
+        <p className="text-sm">{copy.gapNote}</p>
+        <p role="alert" className="text-sm font-semibold empty:hidden">{error}</p>
+        <p className="max-w-xs text-pretty text-xs leading-relaxed text-ink/80">{copy.privacy}</p>
+      </div>
+    );
+  }
 
   return (
     <form onSubmit={submit} className="mx-auto flex w-full max-w-xs flex-col items-center gap-5">

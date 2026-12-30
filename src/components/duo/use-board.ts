@@ -5,7 +5,7 @@ const FAST_MS = 2000;
 const SLOW_MS = 8000;
 
 const isBusy = (board: Board | null) =>
-  !board || board.images.some((i) => i.status === 'drawing') || board.members.some((m) => m.avatar.status === 'drawing');
+  !board || board.today?.picture.status === 'drawing' || board.images.some((i) => i.status === 'drawing') || board.members.some((m) => m.avatar.status === 'drawing');
 
 /** Keeps the board in step with the server, quickly while something is being drawn and slowly otherwise. */
 export function useBoard(code: string, token: string) {

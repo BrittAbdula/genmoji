@@ -10,13 +10,15 @@ import { usePlan } from '@/hooks/use-plan';
 import { Link } from '@/i18n/routing';
 import { copyText } from '@/lib/sharing';
 import { cn } from '@/lib/utils';
-import { deleteRoom, isMoving, pictureSrc, replaceAvatar, shrinkPhoto, track, type Picture, type Role, type Who } from './api';
+import { APP_STORE_URL } from '@/lib/app';
+import { appUrl, deleteRoom, isMoving, pictureSrc, replaceAvatar, sayIn, shrinkPhoto, track, type Picture, type Role, type Who } from './api';
 import { errorText, type DuoCopy } from './copy';
 import { EmojiDialog } from './emoji-dialog';
 import { MovingPicture } from './moving-picture';
 import { Scene } from '@/components/home/scene';
 import { keepSelfie, selfieOf } from './selfie';
 import { useBoard } from './use-board';
+import { TodayStage } from './today-stage';
 import { useLoaded } from './use-loaded';
 import { WaitingStage } from './waiting-stage';
 
@@ -35,13 +37,19 @@ function wishFromAddress(): Wish[] {
   return emoji ? [{ who: 'host', emoji }] : [];
 }
 
+/** `?app=1` is where the iPhone app sends people who joined in the browser before they had it. */
+const cameFromApp = () => new URLSearchParams(window.location.search).has('app');
+const isIPhone = () => /iPhone|iPod/.test(navigator.userAgent);
+
 const rolesOf = (who: Who): Role[] => (who === 'duo' ? ['host', 'guest'] : [who]);
 
 export function DuoBoard({ code, token, copy, onLeave }: DuoBoardProps) {
   const { board, error, cook, refresh } = useBoard(code, token);
   const [tab, setTab] = useState<Who | null>(null);
   const [open, setOpen] = useState<{ who: Who; emoji: string } | null>(null);
-  const [notice, setNotice] = useState<{ text: string; pro?: boolean } | null>(null);
+  const [notice, setNotice] = useState<{ text: string; pro?: boolean } | null>(() => (window.location.hash === '#no-app' ? { text: copy.noApp } : null));
+  const [offersApp] = useState(() => isIPhone() && (cameFromApp() || !!APP_STORE_URL));
+  const [hasApp] = useState(cameFromApp);
   // Tapped while the avatar is still being drawn. They start by themselves.
   const [wishes, setWishes] = useState<Wish[]>(wishFromAddress);
   const { isPro, left: credits, refresh: refreshPlan } = usePlan();
@@ -52,7 +60,7 @@ export function DuoBoard({ code, token, copy, onLeave }: DuoBoardProps) {
   // Arriving from a form further down the page, so start at the top.
   useEffect(() => {
     window.scrollTo(0, 0);
-    if (window.location.search) window.history.replaceState(null, '', window.location.pathname);
+    if (window.location.search || window.location.hash) window.history.replaceState(null, '', window.location.pathname);
   }, []);
 
   const errorCode = (error as Error | null)?.message;
@@ -108,6 +116,7 @@ export function DuoBoard({ code, token, copy, onLeave }: DuoBoardProps) {
   const guest = board.members.find((m) => m.role === 'guest');
   const me = board.me === 'host' ? host : guest;
   const friend = board.me === 'host' ? guest : host;
+  const { today } = board;
   // A guest lands on the emoji they were promised; a host starts with their own.
   const who: Who = tab ?? (board.me === 'guest' ? 'duo' : 'host');
   const person = who === 'host' ? host : who === 'guest' ? guest : null;
@@ -174,8 +183,34 @@ export function DuoBoard({ code, token, copy, onLeave }: DuoBoardProps) {
   return (
     <MotionConfig reducedMotion="user">
       <main className="pb-12">
+        {offersApp && (
+          <div className="bg-brand-sky px-4 pt-3 text-center">
+            <Button asChild variant={hasApp ? 'ink' : 'ink-outline'} className="h-12 px-6 text-base">
+              <a href={hasApp ? appUrl(code, token) : APP_STORE_URL!}>{hasApp ? copy.openApp : copy.getApp}</a>
+            </Button>
+          </div>
+        )}
+        {today && (
+          <TodayStage
+            code={code}
+            me={board.me}
+            today={today}
+            copy={copy}
+            onInvite={invite}
+            onUse={(use) => track(code, token, use)}
+            onIn={async () => {
+              try {
+                await sayIn(code, token);
+                await refresh();
+              } catch (e) {
+                setNotice({ text: errorText(copy, e) });
+                throw e;
+              }
+            }}
+          />
+        )}
         <Tabs value={who} onValueChange={(v) => setTab(v as Who)}>
-          <div className="bg-brand-sky px-3 pb-4 pt-1 md:pt-5">
+          <div className={cn('bg-brand-sky px-3 pb-4', today ? 'pt-4' : 'pt-1 md:pt-5')}>
           <TabsList className="mx-auto grid h-auto w-full max-w-xl grid-cols-3 gap-1.5 bg-transparent p-0 text-ink">
             <PersonTab value="host" label={host?.name ?? ''} pictures={[host?.avatar]} />
             <PersonTab value="guest" label={guest?.name ?? copy.waitingFriend} pictures={[guest?.avatar]} empty={!guest} />
@@ -196,7 +231,8 @@ export function DuoBoard({ code, token, copy, onLeave }: DuoBoardProps) {
               </section>
             ) : (
               <>
-                {!stuck && (
+                {/* The daily look above already shows the two of them waiting. */}
+                {!stuck && !(who === 'duo' && today) && (
                   <WaitingStage
                     key={who}
                     people={needed.map((m) => ({ role: m!.role, avatar: m!.avatar, photo: m!.role === board.me ? selfieOf(code) : null }))}

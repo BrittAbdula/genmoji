@@ -16,3 +16,4 @@ gen
 chrome-extension*
 
 .*
+!.well-known

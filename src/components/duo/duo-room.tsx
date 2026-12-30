@@ -5,6 +5,7 @@ import { useLocale } from 'next-intl';
 import { Link } from '@/i18n/routing';
 import { Button } from '@/components/ui/button';
 import { DuoBoard } from './duo-board';
+import { PairStage } from './pair-stage';
 import { PhotoForm } from './photo-form';
 import { forgetRoom, getInvite, getToken, imageUrl, joinRoom, saveToken, type Invite } from './api';
 import { errorText, getCopy } from './copy';
@@ -22,7 +23,24 @@ export function DuoRoom({ code }: { code: string }) {
 
   useEffect(() => {
     if (token !== null) return;
-    getInvite(code, true).then(setInvite).catch((e) => setError(errorText(copy, e)));
+    let timer: ReturnType<typeof setTimeout>;
+    let stopped = false;
+    const load = async (isFirst: boolean) => {
+      try {
+        const next = await getInvite(code, isFirst);
+        if (stopped) return;
+        setInvite(next);
+        // The host's face is still being drawn.
+        if (!next.gap && !next.full) timer = setTimeout(() => load(false), 4000);
+      } catch (e) {
+        if (!stopped && isFirst) setError(errorText(copy, e));
+      }
+    };
+    load(true);
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
   }, [code, token, copy]);
 
   const leave = useCallback((reason?: string) => {
@@ -47,14 +65,24 @@ export function DuoRoom({ code }: { code: string }) {
 
   return (
     <main className="bg-brand-sky px-4 pb-16 pt-6 text-ink md:pt-12">
-      <header className="mx-auto mb-6 max-w-lg text-center">
-        <h1 className="text-balance font-display text-[1.75rem] font-semibold leading-tight md:text-4xl">{copy.inviteTitle(invite.name)}</h1>
-        <p className="mt-2 text-pretty text-lg">{copy.inviteBody}</p>
+      <header className="mx-auto mb-4 max-w-lg text-center">
+        {invite.gap ? (
+          <h1 className="whitespace-pre-line text-balance font-display text-[2.25rem] font-semibold leading-[1.15] md:text-5xl md:leading-[1.15]">{copy.gapTitle(invite.name)}</h1>
+        ) : (
+          <>
+            <h1 className="text-balance font-display text-[1.75rem] font-semibold leading-tight md:text-4xl">{copy.inviteTitle(invite.name)}</h1>
+            <p className="mt-2 text-pretty text-lg">{copy.inviteBody}</p>
+          </>
+        )}
       </header>
       <PhotoForm
         copy={copy}
         submitLabel={copy.join}
         note={copy.joinConsent}
+        introLabel={copy.gapButton}
+        intro={invite.gap && (
+          <PairStage gap={invite.gap} isFace={invite.gap.isFace} present={{ host: true, guest: false }} word={{ role: 'guest', text: copy.you }} alt={copy.inviteBody} />
+        )}
         beside={invite.avatar && (
           <span className="-mr-4 grid size-40 shrink-0 place-items-center overflow-hidden rounded-full bg-background">
             {/* eslint-disable-next-line @next/next/no-img-element */}

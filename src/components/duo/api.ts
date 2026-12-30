@@ -15,6 +15,25 @@ export interface Picture {
   preview: string | null;
 }
 
+/** The two halves of a picture, as files. Whoever is missing is shown as an outline of their half. */
+export interface Gap {
+  left: string;
+  right: string;
+}
+
+/** The daily look of a pair where one of them uses the iPhone app. */
+export interface Today {
+  day: string;
+  look: { key: string; name: string; tint: Tint };
+  people: { role: Role; name: string; avatar: Picture; in: boolean }[];
+  picture: Picture;
+  gap: Gap | null;
+  /** Days on which both came in. */
+  together: number;
+}
+
+export type Tint = 'sky' | 'sun' | 'rose' | 'leaf' | 'lilac' | 'peach';
+
 export interface Board {
   code: string;
   me: Role;
@@ -25,12 +44,21 @@ export interface Board {
   left: number;
   /** Free pictures left for one person alone. */
   leftSolo: number;
+  /** Null for pairs without the app. */
+  today: Today | null;
 }
 
 export interface Invite {
   name: string;
   full: boolean;
   avatar: string | null;
+  /** The host and the outline of whoever comes next. `isFace`: only head and shoulders. */
+  gap: (Gap & { isFace: boolean }) | null;
+  /** The same as one picture, for link previews. */
+  card: string | null;
+  /** Once both have joined: who is in today, and who is still missing. */
+  ready?: string | null;
+  waitingFor?: string | null;
   samples: string[];
 }
 
@@ -99,8 +127,17 @@ export const cook = (code: string, token: string, who: Who, emoji: string, again
     token,
   ).then((r) => r.credits);
 
+/** "I'm in" for today's look. */
+export const sayIn = (code: string, token: string) => request(`/rooms/${code}/today`, { method: 'POST' }, token);
+
 export const replaceAvatar = (code: string, token: string, photo: Blob) =>
   request(`/rooms/${code}/avatar`, photoForm(photo), token);
+
+/**
+ * Opens this board in the iPhone app. The token travels behind the #, which browsers never send to a server.
+ * Without the app the API sends people back here with #no-app.
+ */
+export const appUrl = (code: string, token: string) => `${DUO_API_URL}/duo/app/${code}#${token}`;
 
 export const deleteRoom = (code: string, token: string) => request(`/rooms/${code}`, { method: 'DELETE' }, token);
 
