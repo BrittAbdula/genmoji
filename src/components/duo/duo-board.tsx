@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { MotionConfig, motion } from 'framer-motion';
-import { Link2, Lock, Plus, RotateCcw, Send } from 'lucide-react';
+import { Link2, LoaderCircle, Lock, Plus, RotateCcw, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -15,7 +15,10 @@ import { errorText, type DuoCopy } from './copy';
 import { EmojiDialog } from './emoji-dialog';
 import { MovingPicture } from './moving-picture';
 import { Scene } from '@/components/home/scene';
+import { keepSelfie, selfieOf } from './selfie';
 import { useBoard } from './use-board';
+import { useLoaded } from './use-loaded';
+import { WaitingStage } from './waiting-stage';
 
 interface DuoBoardProps {
   code: string;
@@ -96,7 +99,7 @@ export function DuoBoard({ code, token, copy, onLeave }: DuoBoardProps) {
   if (!board) {
     return (
       <main className="grid min-h-[70vh] place-items-center px-4 text-center text-muted-foreground" aria-busy={!error}>
-        {error ? errorText(copy, error) : null}
+        {error ? errorText(copy, error) : selfieOf(code) && <WaitingStage people={[{ role: 'me', photo: selfieOf(code) }]} coming={[]} onOpen={() => {}} />}
       </main>
     );
   }
@@ -113,7 +116,15 @@ export function DuoBoard({ code, token, copy, onLeave }: DuoBoardProps) {
   const ready = needed.every((m) => pictureSrc(m?.avatar));
   const stuck = needed.some((m) => m && m.avatar.status === 'failed' && !m.avatar.file);
   const free = board.left > 0;
-  const drawing = board.images.filter((i) => i.who === who && i.status === 'drawing').length;
+  const pictures = board.images.filter((i) => i.who === who);
+  const drawing = pictures.filter((i) => i.status === 'drawing').length;
+  const charOf = (key: string) => board.emojis.find((e) => e.key === key)?.char ?? '';
+  const coming = [
+    ...pictures.filter((i) => i.status === 'drawing').map((i) => i.emoji),
+    ...wishes.filter((w) => w.who === who).map((w) => w.emoji),
+  ].map(charOf).filter(Boolean);
+  const finished = pictures.filter((i) => i.file && i.status === 'done').at(-1);
+  const faces = needed.flatMap((m) => m?.avatar ?? []);
 
   const link = () => window.location.origin + window.location.pathname;
 
@@ -183,6 +194,15 @@ export function DuoBoard({ code, token, copy, onLeave }: DuoBoardProps) {
               </section>
             ) : (
               <>
+                {!stuck && (
+                  <WaitingStage
+                    key={who}
+                    people={needed.map((m) => ({ role: m!.role, avatar: m!.avatar, photo: m!.role === board.me ? selfieOf(code) : null }))}
+                    coming={coming}
+                    latest={finished && { char: charOf(finished.emoji), file: finished.file! }}
+                    onOpen={() => finished && setOpen({ who, emoji: finished.emoji })}
+                  />
+                )}
                 <p className="mb-3 min-h-6 text-center text-sm text-muted-foreground" role="status">{status}</p>
                 {!ready && friend && pictureSrc(friend.avatar) && (
                   <div className="mb-4 text-center">
@@ -205,6 +225,7 @@ export function DuoBoard({ code, token, copy, onLeave }: DuoBoardProps) {
                         key={`${who}-${key}`}
                         char={char}
                         picture={picture}
+                        faces={faces}
                         disabled={stuck}
                         retryLabel={copy.retry}
                         queuedLabel={queued ? copy.queued : undefined}
@@ -243,6 +264,7 @@ export function DuoBoard({ code, token, copy, onLeave }: DuoBoardProps) {
               attempt(async () => {
                 const photo = await shrinkPhoto(file).catch(() => { throw new Error('bad_photo'); });
                 await replaceAvatar(code, token, photo);
+                keepSelfie(code, photo);
                 await refresh();
                 setTab(board.me);
                 window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -250,6 +272,7 @@ export function DuoBoard({ code, token, copy, onLeave }: DuoBoardProps) {
             }}
           />
           <Button variant={myAvatarFailed ? 'ink' : 'ghost'} size="sm" disabled={sendingPhoto} onClick={() => photoInput.current?.click()}>
+            {sendingPhoto && <LoaderCircle className="animate-spin" aria-hidden />}
             {sendingPhoto ? copy.sending : copy.changeAvatar}
           </Button>
           <Button variant="ghost" size="sm" onClick={() => setConfirmDelete(true)}>{copy.deleteRoom}</Button>
@@ -313,10 +336,15 @@ export function DuoBoard({ code, token, copy, onLeave }: DuoBoardProps) {
 function Avatar({ picture, className }: { picture?: Picture; className?: string }) {
   const src = pictureSrc(picture);
   return (
-    <span className={cn('block overflow-hidden rounded-full bg-background', !src && picture?.status === 'drawing' && 'animate-pulse', className)}>
-      {src && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt="" className="size-full object-cover" />
+    <span className={cn('relative block', className)}>
+      <span className="block size-full overflow-hidden rounded-full bg-background">
+        {src && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={src} alt="" className="size-full object-cover" />
+        )}
+      </span>
+      {picture?.status === 'drawing' && (
+        <span className="absolute -inset-1 animate-spin rounded-full border-[3px] border-ink/15 border-t-ink motion-reduce:animate-pulse" />
       )}
     </span>
   );
@@ -345,22 +373,11 @@ function PersonTab({ value, label, pictures, empty, locked }: {
   );
 }
 
-/** Returns the newest of the given sources that has finished downloading. */
-function useLoaded(src: string | null): string | null {
-  const [loaded, setLoaded] = useState<string | null>(null);
-  useEffect(() => {
-    if (!src) return setLoaded(null);
-    const image = new Image();
-    image.onload = () => setLoaded(src);
-    image.src = src;
-    return () => { image.onload = null; };
-  }, [src]);
-  return loaded;
-}
-
-function EmojiCell({ char, picture, disabled, retryLabel, queuedLabel, drawingLabel, onClick }: {
+function EmojiCell({ char, picture, faces, disabled, retryLabel, queuedLabel, drawingLabel, onClick }: {
   char: string;
   picture?: Picture;
+  /** Who is about to become this emoji. */
+  faces: Picture[];
   disabled: boolean;
   retryLabel: string;
   /** Set while the emoji waits for the avatar. */
@@ -413,8 +430,16 @@ function EmojiCell({ char, picture, disabled, retryLabel, queuedLabel, drawingLa
             <img src={src} alt="" draggable={false} className="size-full object-contain" />
           )}
         </motion.span>
+      ) : waiting ? (
+        <span className={cn('absolute inset-0 flex items-end justify-center', drawingLabel && 'bottom-3.5')}>
+          {faces.map((face, i) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={i} src={pictureSrc(face) ?? undefined} alt="" className={cn('w-[64%] origin-bottom animate-[face-catch_1.4s_infinite] object-contain motion-reduce:animate-none', i > 0 && '-ml-[30%]', face.preview && 'rounded-full')} />
+          ))}
+          <span className="absolute inset-x-0 top-1 animate-[emoji-drop_1.4s_infinite] text-center text-2xl leading-none motion-reduce:animate-none">{char}</span>
+        </span>
       ) : (
-        <span className={cn('relative text-[2rem] leading-none sm:text-4xl', waiting && 'animate-bounce', failed && 'opacity-40 grayscale')}>{char}</span>
+        <span className={cn('relative text-[2rem] leading-none sm:text-4xl', failed && 'opacity-40 grayscale')}>{char}</span>
       )}
       {(queuedLabel || (waiting && drawingLabel)) && (
         <span className="absolute inset-x-0 bottom-1 truncate px-0.5 text-center text-[11px] font-semibold leading-none text-coal">{queuedLabel ?? drawingLabel}</span>

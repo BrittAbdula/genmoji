@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useId, useState, type ReactNode } from 'react';
-import { Camera } from 'lucide-react';
+import { Camera, LoaderCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { shrinkPhoto } from './api';
+import { BrushRing } from './brush-ring';
 import { errorText, type DuoCopy } from './copy';
 
 interface PhotoFormProps {
@@ -59,9 +60,10 @@ export function PhotoForm({ copy, submitLabel, note, beside, onSubmit }: PhotoFo
     <form onSubmit={submit} className="mx-auto flex w-full max-w-xs flex-col items-center gap-5">
       <div className="flex items-center justify-center">
       {beside}
+      <div className="relative shrink-0">
       <label
         htmlFor={`${id}-photo`}
-        className="relative grid size-40 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-full border-[3px] border-dashed border-coal bg-brand-sun text-center text-coal transition-transform focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 hover:scale-[1.03]"
+        className="relative grid size-40 cursor-pointer place-items-center overflow-hidden rounded-full border-[3px] border-dashed border-coal bg-brand-sun text-center text-coal transition-transform focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 hover:scale-[1.03]"
       >
         <input
           id={`${id}-photo`}
@@ -78,7 +80,7 @@ export function PhotoForm({ copy, submitLabel, note, beside, onSubmit }: PhotoFo
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={preview} alt="" className="size-full object-cover" />
-            <span className="absolute inset-x-0 bottom-0 bg-black/55 pb-3 pt-1.5 text-xs font-medium text-white">{copy.changePhoto}</span>
+            {!busy && <span className="absolute inset-x-0 bottom-0 bg-black/55 pb-3 pt-1.5 text-xs font-medium text-white">{copy.changePhoto}</span>}
           </>
         ) : (
           <span className="flex flex-col items-center gap-2 px-5 text-sm font-semibold">
@@ -87,6 +89,8 @@ export function PhotoForm({ copy, submitLabel, note, beside, onSubmit }: PhotoFo
           </span>
         )}
       </label>
+      {busy && <BrushRing />}
+      </div>
       </div>
 
       <div className="w-full space-y-1.5">
@@ -106,6 +110,7 @@ export function PhotoForm({ copy, submitLabel, note, beside, onSubmit }: PhotoFo
 
       <div className="w-full space-y-2">
         <Button type="submit" variant="ink" className="h-14 w-full whitespace-normal text-base leading-tight" disabled={!photo || busy}>
+          {busy && <LoaderCircle className="!size-5 animate-spin" aria-hidden />}
           {busy ? copy.sending : submitLabel}
         </Button>
         <p role="alert" className="min-h-5 text-center text-sm font-semibold">{error}</p>

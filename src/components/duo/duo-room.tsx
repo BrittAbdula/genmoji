@@ -8,6 +8,7 @@ import { DuoBoard } from './duo-board';
 import { PhotoForm } from './photo-form';
 import { forgetRoom, getInvite, getToken, imageUrl, joinRoom, saveToken, type Invite } from './api';
 import { errorText, getCopy } from './copy';
+import { keepSelfie } from './selfie';
 
 /** One link does both jobs: members see the board, anyone else sees the invitation. */
 export function DuoRoom({ code }: { code: string }) {
@@ -63,6 +64,7 @@ export function DuoRoom({ code }: { code: string }) {
         onSubmit={async (photo, name) => {
           const joined = await joinRoom(code, photo, name);
           saveToken(code, joined.token);
+          keepSelfie(code, photo);
           setToken(joined.token);
         }}
       />

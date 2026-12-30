@@ -6,6 +6,7 @@ import { ImagePlus, LoaderCircle } from 'lucide-react';
 import { useLocale } from 'next-intl';
 import { createRoom, latestRoom, saveToken, shrinkPhoto } from '@/components/duo/api';
 import { errorText, getCopy } from '@/components/duo/copy';
+import { keepSelfie } from '@/components/duo/selfie';
 import { Button } from '@/components/ui/button';
 import { Link, useRouter } from '@/i18n/routing';
 import { cn } from '@/lib/utils';
@@ -96,6 +97,7 @@ export function Playground() {
     try {
       const { code, token } = await createRoom(photo.blob, name.trim());
       saveToken(code, token);
+      keepSelfie(code, photo.blob);
       router.push(`/duo/${code}?emoji=${picked}`);
     } catch (e) {
       setError(errorText(duo, e));
@@ -203,7 +205,7 @@ export function Playground() {
           </div>
 
           <div className="order-3 min-w-0">
-            <Stage ref={stage} copy={copy} picked={picked} turn={turn} landsIn={landsIn} photo={photo?.url ?? null} />
+            <Stage ref={stage} copy={copy} picked={picked} turn={turn} landsIn={landsIn} photo={photo?.url ?? null} sending={busy} />
           </div>
 
           <div className="order-4 min-w-0 rounded-[1.75rem] bg-background px-4 py-2.5 text-foreground md:col-span-2 md:rounded-[2.25rem] md:px-5 md:py-4">

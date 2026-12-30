@@ -2,6 +2,7 @@
 
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { BrushRing } from '@/components/duo/brush-ring';
 import { cn } from '@/lib/utils';
 import type { HomeCopy } from './copy';
 import { emojiOf, type EmojiKey } from './emojis';
@@ -19,6 +20,8 @@ interface StageProps {
   /** Milliseconds until the tapped emoji arrives from the keyboard. */
   landsIn: number;
   photo: string | null;
+  /** The photo is on its way to be drawn. */
+  sending: boolean;
   ref: Ref<StageHandle>;
 }
 
@@ -28,7 +31,7 @@ const SPARKS = Array.from({ length: 9 }, (_, i) => {
 });
 
 /** The two of them, as the emoji that was picked. With a photo chosen, it shows that person instead. */
-export function Stage({ copy, picked, turn, landsIn, photo, ref }: StageProps) {
+export function Stage({ copy, picked, turn, landsIn, photo, sending, ref }: StageProps) {
   const box = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState<{ key: EmojiKey; turn: number }>({ key: 'dino', turn: 0 });
   // The first picture is still, so the page appears fast. It moves once its animation has arrived.
@@ -81,6 +84,7 @@ export function Stage({ copy, picked, turn, landsIn, photo, ref }: StageProps) {
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={photo} alt={copy.you} className="size-full rounded-full border-[7px] border-background object-cover md:border-[10px]" />
+            {sending && <BrushRing />}
           </motion.div>
           <AnimatePresence mode="popLayout">
             <motion.span
@@ -92,7 +96,7 @@ export function Stage({ copy, picked, turn, landsIn, photo, ref }: StageProps) {
               transition={{ type: 'spring', stiffness: 380, damping: 15, delay: landsIn / 1000 }}
               className="absolute bottom-[2%] left-[46%] text-[5.5rem] leading-none md:text-[8.5rem]"
             >
-              {char}
+              <span className={cn('block', sending && 'animate-bounce motion-reduce:animate-none')}>{char}</span>
             </motion.span>
           </AnimatePresence>
           <div className="absolute right-0 top-0 flex w-[34%] flex-col items-center gap-1.5 text-center text-[13px] font-semibold leading-tight md:text-sm">
