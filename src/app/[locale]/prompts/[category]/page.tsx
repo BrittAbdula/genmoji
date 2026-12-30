@@ -1,107 +1,58 @@
-import { Metadata } from 'next';
-import { getEmojis } from '@/lib/api';
-import { Emoji } from '@/types/emoji';
-import { siteConfig } from '@/lib/config';
-import { getLocale } from 'next-intl/server';
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { CategoryNav } from '@/components/prompts/category-nav';
+import { setRequestLocale } from 'next-intl/server';
+import { getLibraryCopy } from '@/components/library/copy';
+import { promptCards } from '@/components/library/groups';
+import { LibraryHeading, PageHead, Pills } from '@/components/library/parts';
+import { PictureWall } from '@/components/library/picture-wall';
+import { Band } from '@/components/site/blocks';
 import { CATEGORY_LABELS } from '@/lib/categories';
-import { CTA } from '@/components/sections/cta';
-import { buildAlternates } from '@/lib/seo';
-import { filterSfw } from '@/lib/sfw-filter';
-import PromptsCategoryClient from './client';
+import { tryPictures } from '@/lib/pictures';
+import { pageMetadata } from '@/lib/seo';
 
 export const runtime = 'edge';
 
-type Props = {
-  params: Promise<{
-    locale: string;
-    category: string;
-  }>;
-};
+type Props = { params: Promise<{ locale: string; category: string }> };
 
-export async function generateMetadata(props: Props): Promise<Metadata> {
-  const { category, locale } = await props.params;
-  const isAllCategory = category === 'all';
-
-  // Validate category
-  if (!CATEGORY_LABELS[category] && category !== 'all') {
-    return {
-      title: 'Category Not Found',
-    };
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale, category } = await params;
+  const copy = getLibraryCopy(locale);
+  // "all" repeats /prompts, so search engines are sent there.
+  if (category === 'all') {
+    const page = copy.pages.prompts;
+    return { ...pageMetadata({ title: page.metaTitle, description: page.metaDescription, path: '/prompts', locale }), robots: { index: false, follow: true } };
   }
-
-  const categoryName = CATEGORY_LABELS[category]?.label || 'Genmoji';
-  const title = `${categoryName} Genmoji Prompts - Best AI Emoji Ideas | Genmoji Online`;
-  const description = `Explore the best ${categoryName.toLowerCase()} genmoji prompts. Copy prompts or generate your own custom ${categoryName.toLowerCase()} emojis with AI.`;
-
-  const alternates = buildAlternates(isAllCategory ? '/prompts' : `/prompts/${category}`, locale);
-  const ogUrl = alternates.canonical;
-
-  return {
-    title,
-    description,
-    openGraph: {
-      title,
-      description,
-      type: 'website',
-      url: ogUrl,
-    },
-    alternates,
-    ...(isAllCategory ? { robots: { index: false, follow: true } } : {}),
-  };
+  const name = copy.categories[category];
+  if (!name) return { title: 'Not found', robots: { index: false } };
+  const text = copy.detail.prompts;
+  return pageMetadata({ title: text.metaTitle(name), description: text.metaDescription(name), path: `/prompts/${category}`, locale });
 }
 
-export default async function CategoryPage(props: Props) {
-  const { category, locale } = await props.params;
-
-  // Validate category
-  if (!CATEGORY_LABELS[category]) {
-    notFound();
-  }
-
-  const categoryInfo = CATEGORY_LABELS[category];
-  const categoryName = categoryInfo.label;
-
-  // Fetch emojis for this category
-  let emojis: Emoji[] = [];
-  try {
-    emojis = await getEmojis(0, 48, locale, { 
-      category: category === 'all' ? undefined : category,
-      sort: 'quality',
-      isIndexable: true,
-    });
-  } catch (error) {
-    console.error(`Failed to fetch emojis for category ${category}:`, error);
-    // Fallback to empty array to avoid 500 error
-    emojis = [];
-  }
+export default async function PromptsCategoryPage({ params }: Props) {
+  const { locale, category } = await params;
+  setRequestLocale(locale);
+  const copy = getLibraryCopy(locale);
+  const all = category === 'all';
+  const name = copy.categories[category];
+  if (!name && !all) notFound();
+  const query = all ? {} : { category };
+  const path = `/prompts/${category}`;
+  const { prompts } = copy.pages;
 
   return (
-    <main className="container mx-auto px-4 py-8 md:py-16">
-      <div className="text-center mb-10">
-        <h1 className="text-3xl md:text-5xl font-bold mb-4">
-          {categoryInfo.emoji} {categoryName} Genmoji Prompts
-        </h1>
-        <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-          Discover trending {categoryName.toLowerCase()} prompts and create your own
-        </p>
-      </div>
-
-      <div className="mb-12">
-        <CategoryNav activeCategory={category} />
-      </div>
-
-      <PromptsCategoryClient
-        initialEmojis={filterSfw(emojis)}
-        initialOffset={emojis.length}
-        category={category}
+    <main>
+      <PageHead
         locale={locale}
+        crumbs={all ? [{ name: prompts.name, path: '/prompts' }] : [{ name: prompts.name, path: '/prompts' }, { name, path }]}
+        title={all ? prompts.title : copy.detail.prompts.title(name)}
+        intro={all ? prompts.intro : copy.detail.prompts.intro(name)}
+        art={!all && <span aria-hidden className="hidden shrink-0 text-[8rem] leading-none sm:block">{CATEGORY_LABELS[category]?.emoji}</span>}
       />
-      
-      <div className="mt-20">
-        <CTA />
-      </div>
+      <Band inner="py-8 md:py-12"><PictureWall query={query} first={await tryPictures(query, locale, 'quality')} /></Band>
+      <Band className="border-t-2 border-brand-soft" inner="py-10 md:py-14">
+        <LibraryHeading className="mb-6">{copy.others.prompts}</LibraryHeading>
+        <Pills items={promptCards(copy)} current={path} />
+      </Band>
     </main>
   );
 }

@@ -6,8 +6,10 @@ import { Link2, Lock, Plus, RotateCcw, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { usePlan } from '@/hooks/use-plan';
+import { Link } from '@/i18n/routing';
 import { cn } from '@/lib/utils';
-import { deleteRoom, isMoving, pictureSrc, replaceAvatar, shrinkPhoto, track, type Picture, type Who } from './api';
+import { deleteRoom, isMoving, pictureSrc, replaceAvatar, shrinkPhoto, track, type Picture, type Role, type Who } from './api';
 import { errorText, type DuoCopy } from './copy';
 import { EmojiDialog } from './emoji-dialog';
 import { MovingPicture } from './moving-picture';
@@ -21,11 +23,24 @@ interface DuoBoardProps {
   onLeave: (reason?: string) => void;
 }
 
+interface Wish { who: Who; emoji: string }
+
+/** The emoji picked on the homepage travels in the address. It is used once. */
+function wishFromAddress(): Wish[] {
+  const emoji = new URLSearchParams(window.location.search).get('emoji');
+  return emoji ? [{ who: 'host', emoji }] : [];
+}
+
+const rolesOf = (who: Who): Role[] => (who === 'duo' ? ['host', 'guest'] : [who]);
+
 export function DuoBoard({ code, token, copy, onLeave }: DuoBoardProps) {
   const { board, error, cook, refresh } = useBoard(code, token);
   const [tab, setTab] = useState<Who | null>(null);
   const [open, setOpen] = useState<{ who: Who; emoji: string } | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ text: string; pro?: boolean } | null>(null);
+  // Tapped while the avatar is still being drawn. They start by themselves.
+  const [wishes, setWishes] = useState<Wish[]>(wishFromAddress);
+  const { isPro, left: credits, refresh: refreshPlan } = usePlan();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const photoInput = useRef<HTMLInputElement>(null);
   const [sendingPhoto, setSendingPhoto] = useState(false);
@@ -33,6 +48,7 @@ export function DuoBoard({ code, token, copy, onLeave }: DuoBoardProps) {
   // Arriving from a form further down the page, so start at the top.
   useEffect(() => {
     window.scrollTo(0, 0);
+    if (window.location.search) window.history.replaceState(null, '', window.location.pathname);
   }, []);
 
   const errorCode = (error as Error | null)?.message;
@@ -43,9 +59,38 @@ export function DuoBoard({ code, token, copy, onLeave }: DuoBoardProps) {
 
   useEffect(() => {
     if (!notice) return;
-    const timer = setTimeout(() => setNotice(null), 6000);
+    const timer = setTimeout(() => setNotice(null), notice.pro ? 12_000 : 6000);
     return () => clearTimeout(timer);
   }, [notice]);
+
+  const attempt = async (action: () => Promise<unknown>) => {
+    setNotice(null);
+    try {
+      await action();
+    } catch (e) {
+      const reason = (e as Error)?.message;
+      setNotice({ text: errorText(copy, e), pro: reason === 'room_limit' || reason === 'daily_limit' });
+    }
+  };
+
+  const draw = (wish: Wish, again = false) =>
+    attempt(async () => {
+      if (await cook(wish.who, wish.emoji, again)) refreshPlan();
+    });
+
+  useEffect(() => {
+    if (!board || !wishes.length) return;
+    const isReady = (role: Role) => !!pictureSrc(board.members.find((m) => m.role === role)?.avatar);
+    const due = wishes.filter((wish) => rolesOf(wish.who).every(isReady));
+    if (!due.length) return;
+    setWishes(wishes.filter((wish) => !due.includes(wish)));
+    for (const wish of due) {
+      const known = board.emojis.some((e) => e.key === wish.emoji);
+      const drawn = board.images.some((i) => i.who === wish.who && i.emoji === wish.emoji);
+      if (known && !drawn) draw(wish);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [board, wishes]);
 
   if (!board) {
     return (
@@ -65,16 +110,9 @@ export function DuoBoard({ code, token, copy, onLeave }: DuoBoardProps) {
   const locked = who !== 'host' && !guest;
   const needed = who === 'duo' ? [host, guest] : [person];
   const ready = needed.every((m) => pictureSrc(m?.avatar));
+  const stuck = needed.some((m) => m && m.avatar.status === 'failed' && !m.avatar.file);
+  const free = board.left > 0;
   const drawing = board.images.filter((i) => i.who === who && i.status === 'drawing').length;
-
-  const attempt = async (action: () => Promise<unknown>) => {
-    setNotice(null);
-    try {
-      await action();
-    } catch (e) {
-      setNotice(errorText(copy, e));
-    }
-  };
 
   const link = () => window.location.origin + window.location.pathname;
 
@@ -82,9 +120,9 @@ export function DuoBoard({ code, token, copy, onLeave }: DuoBoardProps) {
     try {
       await copyText(link());
       track(code, token, 'invite_shared');
-      setNotice(copy.linkCopied);
+      setNotice({ text: copy.linkCopied });
     } catch {
-      setNotice(copy.copyFailed);
+      setNotice({ text: copy.copyFailed });
     }
   };
 
@@ -102,7 +140,7 @@ export function DuoBoard({ code, token, copy, onLeave }: DuoBoardProps) {
     const failed = needed.find((m) => m?.avatar.status === 'failed' && (!m.avatar.file || m.role === board.me));
     if (failed) return failed.role === board.me ? copy.avatarFailed : copy.friendAvatarFailed(failed.name);
     const waiting = needed.find((m) => m && !pictureSrc(m.avatar));
-    if (waiting) return copy.drawingAvatar(waiting.name);
+    if (waiting) return `${copy.drawingAvatar(waiting.name)}${copy.stop}${copy.queueHint}`;
     if (drawing) return copy.drawing(drawing);
     const replacing = needed.find((m) => m?.avatar.file && m.avatar.status === 'drawing');
     if (replacing) return copy.replacingAvatar(replacing.name);
@@ -155,22 +193,35 @@ export function DuoBoard({ code, token, copy, onLeave }: DuoBoardProps) {
                 <div className={cn('grid gap-2', who === 'duo' ? 'grid-cols-4 sm:grid-cols-5' : 'grid-cols-5 sm:grid-cols-6')}>
                   {board.emojis.map(({ key, char }) => {
                     const picture = board.images.find((i) => i.who === who && i.emoji === key);
+                    const queued = wishes.some((w) => w.who === who && w.emoji === key);
+                    const tap = () => {
+                      if (picture?.file) return setOpen({ who, emoji: key });
+                      if (ready) return void draw({ who, emoji: key });
+                      setWishes((all) => (queued ? all.filter((w) => w.who !== who || w.emoji !== key) : [...all, { who, emoji: key }]));
+                    };
                     return (
                       <EmojiCell
                         key={`${who}-${key}`}
                         char={char}
                         picture={picture}
-                        disabled={!ready}
+                        disabled={stuck}
                         retryLabel={copy.retry}
+                        queuedLabel={queued ? copy.queued : undefined}
                         drawingLabel={who === 'duo' ? copy.drawingShort : undefined}
-                        onClick={() =>
-                          picture?.file ? setOpen({ who, emoji: key }) : attempt(() => cook(who, key))
-                        }
+                        onClick={tap}
                       />
                     );
                   })}
                 </div>
-                {board.left <= 10 && <p className="mt-3 text-center text-sm text-muted-foreground">{copy.left(board.left)}</p>}
+                {free && board.left <= 10 && <p className="mt-3 text-center text-sm text-muted-foreground">{copy.left(board.left)}</p>}
+                {!free && isPro && <p className="mt-3 text-center text-sm text-muted-foreground">{copy.onCredits(credits)}</p>}
+                {!free && !isPro && (
+                  <section className="mt-5 rounded-[2rem] bg-brand-sun px-6 py-6 text-center text-coal">
+                    <h2 className="font-display text-xl font-semibold">{copy.usedUpTitle}</h2>
+                    <p className="mx-auto mt-1 max-w-sm text-pretty">{copy.usedUpBody}</p>
+                    <Button asChild className="mt-4 h-12 rounded-full bg-coal px-7 text-base text-white hover:bg-coal/85"><Link href="/pricing">{copy.goPro}</Link></Button>
+                  </section>
+                )}
                 {ready && !guest && inviteBlock}
               </>
             )}
@@ -213,10 +264,10 @@ export function DuoBoard({ code, token, copy, onLeave }: DuoBoardProps) {
           friend={friend?.name}
           pair={openPicture.who === 'duo'}
           redrawing={openPicture.status === 'drawing'}
-          canRedraw={board.left > 0}
+          canRedraw={free || isPro}
           onRedraw={() => {
             setOpen(null);
-            attempt(() => cook(openPicture.who, openPicture.emoji, true));
+            draw(openPicture, true);
           }}
           onSaved={() => track(code, token, 'saved')}
           onClose={() => setOpen(null)}
@@ -248,7 +299,8 @@ export function DuoBoard({ code, token, copy, onLeave }: DuoBoardProps) {
           role="alert"
           className="fixed inset-x-4 bottom-6 z-[60] mx-auto w-fit max-w-sm rounded-full bg-foreground px-5 py-3 text-center text-sm font-medium text-background shadow-lg"
         >
-          {notice}
+          {notice.text}
+          {notice.pro && <Link href="/pricing" className="ml-2 whitespace-nowrap underline underline-offset-2">{copy.goPro}</Link>}
         </p>
       )}
     </MotionConfig>
@@ -320,11 +372,13 @@ function useLoaded(src: string | null): string | null {
   return loaded;
 }
 
-function EmojiCell({ char, picture, disabled, retryLabel, drawingLabel, onClick }: {
+function EmojiCell({ char, picture, disabled, retryLabel, queuedLabel, drawingLabel, onClick }: {
   char: string;
   picture?: Picture;
   disabled: boolean;
   retryLabel: string;
+  /** Set while the emoji waits for the avatar. */
+  queuedLabel?: string;
   drawingLabel?: string;
   onClick: () => void;
 }) {
@@ -339,12 +393,12 @@ function EmojiCell({ char, picture, disabled, retryLabel, drawingLabel, onClick 
       type="button"
       onClick={onClick}
       disabled={disabled || (drawing && !picture?.file)}
-      aria-label={failed ? `${char} ${retryLabel}` : char}
+      aria-label={failed ? `${char} ${retryLabel}` : queuedLabel ? `${char} ${queuedLabel}` : char}
       aria-busy={drawing}
       className={cn(
         'relative grid aspect-square select-none place-items-center overflow-hidden rounded-2xl outline-none transition-[background-color,transform] active:scale-95',
         'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
-        src ? 'bg-transparent hover:bg-brand-soft' : 'bg-brand-soft hover:bg-brand-sky',
+        queuedLabel ? 'bg-brand-sun' : src ? 'bg-transparent hover:bg-brand-soft' : 'bg-brand-soft hover:bg-brand-sky',
         disabled && 'opacity-45',
       )}
     >
@@ -376,8 +430,8 @@ function EmojiCell({ char, picture, disabled, retryLabel, drawingLabel, onClick 
       ) : (
         <span className={cn('relative text-[2rem] leading-none sm:text-4xl', waiting && 'animate-bounce', failed && 'opacity-40 grayscale')}>{char}</span>
       )}
-      {waiting && drawingLabel && (
-        <span className="absolute inset-x-0 bottom-1.5 text-center text-[11px] font-semibold leading-none text-coal">{drawingLabel}</span>
+      {(queuedLabel || (waiting && drawingLabel)) && (
+        <span className="absolute inset-x-0 bottom-1 truncate px-0.5 text-center text-[11px] font-semibold leading-none text-coal">{queuedLabel ?? drawingLabel}</span>
       )}
       {failed && <RotateCcw className="absolute size-6 text-foreground" aria-hidden />}
     </button>

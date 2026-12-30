@@ -66,7 +66,6 @@ export function constructMetadata({
       template: siteConfig.seo.titleTemplate,
     },
     description: description || siteConfig.description,
-    keywords: siteConfig.seo.keywords,
     
     // Open Graph
     openGraph: {

@@ -1,6 +1,7 @@
 "use client";
 
 // Dialog was used for the old model selector; no longer needed here
+import type { LimitInfo } from './subscription-limit-dialog';
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
@@ -20,7 +21,7 @@ import { useGenerationStore } from "@/store/generation-store";
 import { useAuthStore } from "@/store/auth-store";
 import Image from "next/image";
 import CameraModal from "@/components/camera-modal";
-import { getHomeCopy } from "@/components/home/copy";
+import { getGeneratorCopy } from "@/components/home/generator-copy";
 import { DescribeForm } from "@/components/home/describe-form";
 // Dynamically import heavy modals
 const LoginDialog = dynamic(() => import("./login-dialog").then(mod => mod.LoginDialog), { ssr: false });
@@ -78,12 +79,7 @@ export function UnifiedGenmojiGenerator({
   const [pendingGeneration, setPendingGeneration] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [showSubscriptionDialog, setShowSubscriptionDialog] = useState(false);
-  const [limitInfo, setLimitInfo] = useState<{
-    currentCount: number;
-    limit: number;
-    resetTime: string;
-    type?: 'monthly' | 'daily';
-  } | null>(null);
+  const [limitInfo, setLimitInfo] = useState<LimitInfo | null>(null);
   const [tab, setActiveTab] = useState<'text' | 'image'>('image');
   // The homepage form has no tabs: adding a photo is what makes it an image request.
   const activeTab = variant === 'full' ? tab : selectedImage ? 'image' : 'text';
@@ -310,12 +306,12 @@ export function UnifiedGenmojiGenerator({
           setSelectedImage(uploadResponse.image_url);
         } else {
           console.error('Upload failed:', uploadResponse.error);
-          if (variant === 'home') setError(getHomeCopy(locale).generator.uploadFailed);
+          if (variant === 'home') setError(getGeneratorCopy(locale).uploadFailed);
           else alert(`Upload failed: ${uploadResponse.error || 'Unknown error'}`);
         }
       } catch (error) {
         console.error('Upload error:', error);
-        if (variant === 'home') setError(getHomeCopy(locale).generator.uploadFailed);
+        if (variant === 'home') setError(getGeneratorCopy(locale).uploadFailed);
         else alert(`Upload error: ${error instanceof Error ? error.message : 'Unknown error'}`);
       } finally {
         setIsUploading(false);
@@ -645,8 +641,6 @@ export function UnifiedGenmojiGenerator({
       // 处理生成限制错误 - 这是预期的用户流程
       if (error instanceof GenerationLimitError) {
         setLimitInfo({
-          currentCount: error.details.currentCount || 0,
-          limit: error.details.limit || 0,
           resetTime: error.details.resetTime, // 完全依赖API返回的重置时间
           type: error.details.type
         });
@@ -819,8 +813,7 @@ export function UnifiedGenmojiGenerator({
             }
             // Non-members: show subscription dialog
             if (!isMember) {
-              const in24h = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
-              setLimitInfo({ currentCount: 0, limit: 0, resetTime: in24h, type: 'monthly' });
+              setLimitInfo({ resetTime: '', type: 'private' });
               setShowSubscriptionDialog(true);
               return;
             }
@@ -846,7 +839,7 @@ export function UnifiedGenmojiGenerator({
 
   const content = variant === 'home' ? (
     <DescribeForm
-      copy={getHomeCopy(locale).generator}
+      copy={getGeneratorCopy(locale)}
       pickStyle={t('pickStyle')}
       prompt={prompt}
       onPrompt={setPrompt}

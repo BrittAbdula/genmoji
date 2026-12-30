@@ -286,14 +286,14 @@ export default function MyEmojisPage() {
 
   if (loading) {
     return (
-      <div className="container mx-auto px-4 py-4 sm:py-8">
+      <div className="mx-auto max-w-[1240px] px-4 py-6 sm:px-6 sm:py-10 lg:px-12">
         <div className="flex items-center gap-2 sm:gap-4 mb-6 sm:mb-8">
           <Button variant="ghost" size="sm" onClick={() => router.back()}>
             <ArrowLeft className="h-4 w-4 mr-1 sm:mr-2" />
             <span className="hidden sm:inline">{t('back')}</span>
           </Button>
           <div className="min-w-0 flex-1">
-            <h1 className="text-xl sm:text-2xl font-bold truncate">{t('title')}</h1>
+            <h1 className="truncate font-display text-2xl font-semibold sm:text-4xl">{t('title')}</h1>
             <p className="text-sm sm:text-base text-muted-foreground hidden sm:block">{t('description')}</p>
           </div>
         </div>
@@ -308,14 +308,14 @@ export default function MyEmojisPage() {
   }
 
   return (
-    <div className={cn("container mx-auto px-4 py-4 sm:py-8", selectionMode && "pb-24 sm:pb-8")}>
+    <div className={cn("mx-auto max-w-[1240px] px-4 py-6 sm:px-6 sm:py-10 lg:px-12", selectionMode && "pb-24 sm:pb-8")}>
       <div className="flex items-center gap-2 sm:gap-4 mb-6 sm:mb-8">
         <Button variant="ghost" size="sm" onClick={() => router.back()}>
           <ArrowLeft className="h-4 w-4 mr-1 sm:mr-2" />
           <span className="hidden sm:inline">{t('back')}</span>
         </Button>
         <div className="min-w-0 flex-1">
-          <h1 className="text-xl sm:text-2xl font-bold truncate">{t('title')}</h1>
+          <h1 className="truncate font-display text-2xl font-semibold sm:text-4xl">{t('title')}</h1>
           <p className="text-sm sm:text-base text-muted-foreground">
             {pagination ? t('emoji_count', { count: pagination.total }) : t('description')}
           </p>
@@ -339,12 +339,12 @@ export default function MyEmojisPage() {
       {emojis.length === 0 ? (
         <div className="text-center py-8 sm:py-12 max-w-md mx-auto">
           <Heart className="mx-auto h-12 sm:h-16 w-12 sm:w-16 text-muted-foreground mb-4" />
-          <h2 className="text-lg sm:text-xl font-semibold mb-2">{t('no_emojis_title')}</h2>
+          <h2 className="mb-2 font-display text-2xl font-semibold">{t('no_emojis_title')}</h2>
           <p className="text-sm sm:text-base text-muted-foreground mb-6 px-4">
             {t('no_emojis_description')}
           </p>
-          <Link href="/">
-            <Button className="w-full sm:w-auto">{t('create_first_emoji')}</Button>
+          <Link href="/genmoji-maker">
+            <Button variant="ink" className="h-12 w-full px-7 text-base sm:w-auto">{t('create_first_emoji')}</Button>
           </Link>
         </div>
       ) : (

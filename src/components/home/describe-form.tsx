@@ -3,10 +3,10 @@
 import { useRef, useState, type ChangeEvent, type ReactNode, type RefObject } from 'react';
 import { ImagePlus, LoaderCircle, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import type { HomeCopy } from './copy';
+import type { GeneratorCopy } from './generator-copy';
 
 interface DescribeFormProps {
-  copy: HomeCopy['generator'];
+  copy: GeneratorCopy;
   pickStyle: string;
   prompt: string;
   onPrompt: (prompt: string) => void;

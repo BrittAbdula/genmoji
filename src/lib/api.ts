@@ -65,11 +65,18 @@ export async function getEmoji(
       console.error('Invalid emoji response:', emojiResponse);
       throw new Error('Emoji not found');
     }
-    return emojiResponse.emoji;
+    return withoutIp(emojiResponse.emoji);
   } catch (error) {
     console.error('Error in getEmoji:', error);
     throw error;
   }
+}
+
+// The API sends the maker's IP along. Whatever a page receives ends up in its HTML, so it is dropped here.
+function withoutIp(emoji: Emoji): Emoji {
+  const rest = { ...emoji };
+  delete rest.ip;
+  return rest;
 }
 
 // 2. 获取表情列表
@@ -114,7 +121,7 @@ export async function getEmojis(
   }
 
   const emojiResponse = await res.json() as EmojiResponse;
-  return emojiResponse.emojis || [];
+  return (emojiResponse.emojis || []).map(withoutIp);
 }
 
 // 3. 获取相关表情
@@ -131,7 +138,7 @@ export async function getRelatedEmojis(slug: string, locale: string): Promise<Em
   }
 
   const emojiResponse = await res.json() as EmojiResponse;
-  return emojiResponse.emojis || [];
+  return (emojiResponse.emojis || []).map(withoutIp);
 }
 
 // 4. 点赞表情
@@ -241,7 +248,7 @@ export async function getEmojisByBaseSlug(
   }
 
   const emojiResponse = await res.json() as EmojiResponse;
-  return emojiResponse.emojis || [];
+  return (emojiResponse.emojis || []).map(withoutIp);
 }
 
 // 8. 获取分组数据（模型、分类、颜色）
@@ -366,7 +373,8 @@ export async function getSubscriptionStatus(token: string): Promise<{
 export async function createSubscription(
   planId: number,
   billingCycle: 'monthly' | 'yearly',
-  token: string
+  token: string,
+  locale?: string
 ): Promise<{
   success: boolean;
   data: {
@@ -381,7 +389,7 @@ export async function createSubscription(
   const res = await fetch(url, {
     method: 'POST',
     headers: getAuthHeaders(token),
-    body: JSON.stringify({ planId, billingCycle })
+    body: JSON.stringify({ planId, billingCycle, locale })
   });
 
   if (!res.ok) {

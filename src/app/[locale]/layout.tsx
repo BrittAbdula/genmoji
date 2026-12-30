@@ -9,13 +9,13 @@ import "../globals.css";
 import { GoogleAnalytics, GoogleTagManager } from '@next/third-parties/google'
 import { Header } from "@/components/sections/header";
 import { Footer } from "@/components/sections/footer";
+import { Outro } from "@/components/site/outro";
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
 import { LanguagePromptDialog } from '@/components/language-prompt-dialog';
 import { GlobalGenerationIndicator } from "@/components/global-generation-indicator";
-import { EmojiGroupsProvider } from "@/store/emoji-groups-provider";
 import { AuthHydration } from "@/components/auth-hydration";
 import { BackToTop } from "@/components/back-to-top";
 
@@ -53,7 +53,7 @@ export default async function LocaleLayout(props: Props) {
   const messages = await getMessages();
 
   return (
-    <html lang={locale} suppressHydrationWarning>
+    <html lang={locale} className="bg-brand-sky" suppressHydrationWarning>
       <head>
         {/* Preconnect to critical third-party origins */}
         <link rel="preconnect" href="https://store.genmojionline.com" />
@@ -62,7 +62,7 @@ export default async function LocaleLayout(props: Props) {
       <body className={cn(
         inter.className,
         fredoka.variable,
-        'min-h-screen bg-background antialiased'
+        'bg-background antialiased'
       )}>
         <NextTopLoader
           color="#1F5FE0"
@@ -84,15 +84,14 @@ export default async function LocaleLayout(props: Props) {
             disableTransitionOnChange
           >
             <AuthHydration>
-              <EmojiGroupsProvider locale={locale}>
-                <Header />
-                {children}
-                <Footer />
-                <LanguagePromptDialog />
-                <TailwindIndicator />
-                <GlobalGenerationIndicator />
-                <BackToTop />
-              </EmojiGroupsProvider>
+              <Header />
+              {children}
+              <Outro />
+              <Footer />
+              <LanguagePromptDialog />
+              <TailwindIndicator />
+              <GlobalGenerationIndicator />
+              <BackToTop />
             </AuthHydration>
             <GoogleAnalytics gaId="G-6T495VYMD7" />
             <GoogleTagManager gtmId="GTM-T3RLKMJR" />

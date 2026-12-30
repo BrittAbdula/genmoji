@@ -1,151 +1,76 @@
-import { Metadata } from 'next';
-import { siteConfig } from "@/lib/config";
+import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
-import { CTA } from '@/components/sections/cta';
-import { TrendingPrompts } from '@/components/prompts/trending-prompts';
-import { CategoryNav } from '@/components/prompts/category-nav';
-import { KeywordCloud } from '@/components/prompts/keyword-cloud';
-import { FAQ } from '@/components/sections/faq';
+import { getLibraryCopy } from '@/components/library/copy';
+import { promptCards } from '@/components/library/groups';
+import { Cards, EmojiTile, LibraryHeading, PageHead, tileGrid } from '@/components/library/parts';
+import { Band, Faq, faqLd, JsonLd } from '@/components/site/blocks';
+import { Link } from '@/i18n/routing';
 import { API_BASE_URL } from '@/lib/api-config';
-import { buildAlternates } from '@/lib/seo';
-import {
-  KEYWORDS_ENDPOINT,
-  TRENDING_ENDPOINT,
-  selectKeywords,
-  selectTrending,
-} from '@/lib/prompts';
+import { KEYWORDS_ENDPOINT, selectKeywords, selectTrending, TRENDING_ENDPOINT } from '@/lib/prompts';
+import { pageMetadata } from '@/lib/seo';
+import type { Emoji } from '@/types/emoji';
 
 export const runtime = 'edge';
 
-type Props = {
-  params: Promise<{ locale: string }>;
-};
+type Props = { params: Promise<{ locale: string }> };
 
-// Server-side data fetching for SSR
-async function getPromptsData() {
-  const PREFETCH = process.env.NEXT_PUBLIC_PREFETCH_HOME_RECENT !== '0';
-  if (!PREFETCH) return { keywords: [], trending: [] };
-  
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale } = await params;
+  const page = getLibraryCopy(locale).pages.prompts;
+  return pageMetadata({ title: page.metaTitle, description: page.metaDescription, path: '/prompts', locale });
+}
+
+async function read<T>(endpoint: string): Promise<T | null> {
   try {
-    const [keywordsRes, trendingRes] = await Promise.all([
-      fetch(`${API_BASE_URL}${KEYWORDS_ENDPOINT}`, { next: { revalidate: 3600 } }),
-      fetch(`${API_BASE_URL}${TRENDING_ENDPOINT}`, { next: { revalidate: 3600 } }),
-    ]);
-    
-    const [keywordsData, trendingData] = await Promise.all([
-      keywordsRes.json(),
-      trendingRes.json(),
-    ]);
-    
-    return {
-      keywords: keywordsData.success ? selectKeywords(keywordsData.data) : [],
-      trending: trendingData.success ? selectTrending(trendingData.data) : [],
-    };
-  } catch (e) {
-    console.error('Failed to prefetch prompts data:', e);
-    return { keywords: [], trending: [] };
+    const res = await fetch(`${API_BASE_URL}${endpoint}`, { next: { revalidate: 3600 } });
+    const body = (await res.json()) as { success: boolean; data: T };
+    return body.success ? body.data : null;
+  } catch (error) {
+    console.error('Failed to load prompts:', endpoint, error);
+    return null;
   }
 }
 
-export async function generateMetadata(props: Props): Promise<Metadata> {
-  const { locale } = await props.params;
-  
-  const title = `Popular Genmoji Prompts — Discover Trending AI Emoji Ideas | ${siteConfig.name}`;
-  const description = `Explore popular genmoji prompts and trending emoji ideas. Click any prompt to see the generated emoji. Browse by category, style, or keyword.`;
-  
-  return {
-    title,
-    description,
-    keywords: ['genmoji prompts', 'emoji ideas', 'popular emoji', 'trending emoji', 'genmoji gallery', 'emoji prompt ideas'],
-    metadataBase: new URL(siteConfig.url),
-    openGraph: {
-      title,
-      description,
-      type: 'website',
-      images: [
-        {
-          url: '/og-image.png',
-          width: 1200,
-          height: 630,
-          alt: 'Popular Genmoji Prompts'
-        }
-      ]
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title,
-      description,
-      images: ['/og-image.png'],
-    },
-    alternates: buildAlternates('/prompts', locale),
-  };
-}
-
-export default async function PromptsPage(props: Props) {
-  const { locale } = await props.params;
+export default async function PromptsPage({ params }: Props) {
+  const { locale } = await params;
   setRequestLocale(locale);
-  
-  // Fetch data on server for SSR
-  const { keywords, trending } = await getPromptsData();
+  const copy = getLibraryCopy(locale);
+  const { name, title, intro } = copy.pages.prompts;
+  const [trending, keywords] = await Promise.all([
+    read<Parameters<typeof selectTrending>[0]>(TRENDING_ENDPOINT).then(selectTrending),
+    read<Parameters<typeof selectKeywords>[0]>(KEYWORDS_ENDPOINT).then(selectKeywords),
+  ]);
 
   return (
-    <main className="items-center container mx-auto p-2">
-      {/* Hero Section */}
-      <section className="py-10 md:py-16 text-center">
-        <h1 className="text-4xl md:text-5xl font-bold mb-4">
-          Popular Genmoji Prompts
-        </h1>
-        <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-          Explore trending prompts and click any to see the generated emoji
-        </p>
-      </section>
-      
-      {/* Trending Prompts */}
-      <section className="py-12">
-        <div className="text-center mb-8">
-          <h2 className="text-3xl font-bold mb-3 flex items-center justify-center gap-2">
-            <span>🔥</span> Trending Prompts
-          </h2>
-          <p className="text-muted-foreground">
-            Most popular prompts in the last 24 hours
-          </p>
-        </div>
-        <TrendingPrompts locale={locale} initialPrompts={trending.length ? trending : undefined} />
-      </section>
-      
-      {/* Popular Keywords */}
-      <section className="py-12 bg-muted/30 rounded-xl px-6">
-        <div className="text-center mb-8">
-          <h2 className="text-3xl font-bold mb-3 flex items-center justify-center gap-2">
-            <span>🏷️</span> Popular Keywords
-          </h2>
-          <p className="text-muted-foreground">
-            Click any keyword to use it as a prompt
-          </p>
-        </div>
-        <KeywordCloud locale={locale} initialKeywords={keywords.length ? keywords : undefined} />
-      </section>
-      
-      {/* Prompts by Category */}
-      <section className="py-12">
-        <div className="text-center mb-8">
-          <h2 className="text-3xl font-bold mb-3 flex items-center justify-center gap-2">
-            <span>💡</span> Browse by Category
-          </h2>
-          <p className="text-muted-foreground">
-            Explore prompts organized by emoji category
-          </p>
-        </div>
-        <div className="mb-8">
-            <CategoryNav />
-        </div>
-      </section>
-
-      {/* FAQ */}
-      <FAQ />
-      
-      {/* CTA Section */}
-      <CTA />
+    <main>
+      <JsonLd data={faqLd(copy.faq)} />
+      <PageHead locale={locale} crumbs={[{ name: copy.pages.explore.name, path: '/explore' }, { name, path: '/prompts' }]} title={title} intro={intro} />
+      <Band inner="flex flex-col gap-14 py-10 md:gap-20 md:py-16">
+        {trending.length > 0 && (
+          <section>
+            <LibraryHeading className="mb-6">{copy.promptsTrending}</LibraryHeading>
+            <ul className={tileGrid}>{trending.map((item, i) => <li key={item.slug}><EmojiTile emoji={item as unknown as Emoji} eager={i < 6} /></li>)}</ul>
+          </section>
+        )}
+        <section>
+          <LibraryHeading className="mb-6">{copy.others.prompts}</LibraryHeading>
+          <Cards items={promptCards(copy)} />
+        </section>
+        {keywords.length > 0 && (
+          <section>
+            <LibraryHeading>{copy.promptsKeywords}</LibraryHeading>
+            <p className="mb-6 mt-2 text-lg">{copy.promptsKeywordsHint}</p>
+            <ul className="flex flex-wrap gap-2.5">
+              {keywords.map(({ keyword }) => (
+                <li key={keyword}>
+                  <Link href={`/genmoji-maker?prompt=${encodeURIComponent(keyword)}`} rel="nofollow" className="block rounded-full bg-brand-soft px-4 py-2.5 font-medium outline-none transition-colors hover:bg-brand-sky focus-visible:ring-2 focus-visible:ring-ring">{keyword}</Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </Band>
+      <Faq title={copy.faqTitle} items={copy.faq} />
     </main>
   );
 }

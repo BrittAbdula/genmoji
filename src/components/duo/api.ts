@@ -1,4 +1,5 @@
 import { API_BASE_URL } from '@/lib/api-config';
+import { useAuthStore } from '@/store/auth-store';
 
 export const DUO_API_URL = process.env.NEXT_PUBLIC_DUO_API_URL || API_BASE_URL;
 
@@ -83,8 +84,13 @@ export const getInvite = (code: string, opened = false) =>
 export const getBoard = (code: string, token: string) =>
   request<{ board: Board }>(`/rooms/${code}`, {}, token).then((r) => r.board);
 
+/** Starts a picture. Past the free ones it is paid with the credits of the signed-in account, if that has Pro. */
 export const cook = (code: string, token: string, who: Who, emoji: string, again: boolean) =>
-  request(`/rooms/${code}/cook`, json({ who, emoji, again }), token);
+  request<{ credits: number }>(
+    `/rooms/${code}/cook`,
+    json({ who, emoji, again, account: useAuthStore.getState().token ?? undefined }),
+    token,
+  ).then((r) => r.credits);
 
 export const replaceAvatar = (code: string, token: string, photo: Blob) =>
   request(`/rooms/${code}/avatar`, photoForm(photo), token);

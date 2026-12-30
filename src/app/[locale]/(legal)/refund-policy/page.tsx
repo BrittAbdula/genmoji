@@ -36,18 +36,18 @@ export default async function RefundPolicyPage() {
   const t = await getTranslations('legal.refundPolicy');
 
   return (
-    <main className="container mx-auto max-w-3xl px-4 py-12 md:py-24">
-      <h1 className="mb-6 text-4xl font-bold">{t('title')}</h1>
-      <p className="mb-10 text-gray-500 dark:text-gray-400">{t('lastRevised')}</p>
+    <main className="container mx-auto max-w-3xl px-4 py-10 md:py-16">
+      <h1 className="mb-4 text-balance font-display text-4xl font-semibold md:text-5xl">{t('title')}</h1>
+      <p className="mb-10 text-foreground/80">{t('lastRevised')}</p>
 
       <section className="mb-8">
-        <h2 className="mb-3 text-2xl font-semibold">{t('ourRefundPolicy.title')}</h2>
-        <p className="text-gray-500 dark:text-gray-400">{t('ourRefundPolicy.description')}</p>
+        <h2 className="mb-3 font-display text-2xl font-semibold">{t('ourRefundPolicy.title')}</h2>
+        <p className="text-foreground/80">{t('ourRefundPolicy.description')}</p>
       </section>
 
       <section className="mb-8">
-        <h2 className="mb-3 text-2xl font-semibold">{t('eligibility.title')}</h2>
-        <ul className="list-disc pl-6 text-gray-500 dark:text-gray-400 space-y-2">
+        <h2 className="mb-3 font-display text-2xl font-semibold">{t('eligibility.title')}</h2>
+        <ul className="list-disc pl-6 text-foreground/80 space-y-2">
           {t.raw('eligibility.items').map((item: string, index: number) => (
             <li key={index}>{item}</li>
           ))}
@@ -55,8 +55,8 @@ export default async function RefundPolicyPage() {
       </section>
 
       <section className="mb-8">
-        <h2 className="mb-3 text-2xl font-semibold">{t('howToRequest.title')}</h2>
-        <ol className="list-decimal pl-6 text-gray-500 dark:text-gray-400 space-y-2">
+        <h2 className="mb-3 font-display text-2xl font-semibold">{t('howToRequest.title')}</h2>
+        <ol className="list-decimal pl-6 text-foreground/80 space-y-2">
           {t.raw('howToRequest.steps').map((step: string, index: number) => (
             <li key={index}>{step}</li>
           ))}
@@ -64,13 +64,13 @@ export default async function RefundPolicyPage() {
       </section>
 
       <section className="mb-8">
-        <h2 className="mb-3 text-2xl font-semibold">{t('processing.title')}</h2>
-        <p className="text-gray-500 dark:text-gray-400">{t('processing.description')}</p>
+        <h2 className="mb-3 font-display text-2xl font-semibold">{t('processing.title')}</h2>
+        <p className="text-foreground/80">{t('processing.description')}</p>
       </section>
 
       <section className="mb-8">
-        <h2 className="mb-3 text-2xl font-semibold">{t('changes.title')}</h2>
-        <p className="text-gray-500 dark:text-gray-400">{t('changes.description')}</p>
+        <h2 className="mb-3 font-display text-2xl font-semibold">{t('changes.title')}</h2>
+        <p className="text-foreground/80">{t('changes.description')}</p>
       </section>
     </main>
   );

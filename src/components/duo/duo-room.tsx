@@ -37,7 +37,7 @@ export function DuoRoom({ code }: { code: string }) {
     return (
       <main className="mx-auto flex max-w-lg flex-col items-center gap-4 px-4 py-24 text-center">
         <p className="text-lg font-medium">{error ?? copy.inviteFull}</p>
-        <Button asChild variant="ink" className="h-12 px-7 text-base"><Link href="/duo">{copy.startOwn}</Link></Button>
+        <Button asChild variant="ink" className="h-12 px-7 text-base"><Link href="/">{copy.startOwn}</Link></Button>
       </main>
     );
   }

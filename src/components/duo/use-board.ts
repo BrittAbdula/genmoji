@@ -51,7 +51,7 @@ export function useBoard(code: string, token: string) {
 
   const cook = useCallback(async (who: Who, emoji: string, again = false) => {
     const current = boardRef.current;
-    if (!current) return;
+    if (!current) return 0;
     version.current++;
     const old = current.images.find((i) => i.who === who && i.emoji === emoji);
     const next: Board = {
@@ -64,7 +64,7 @@ export function useBoard(code: string, token: string) {
     boardRef.current = next;
     setBoard(next);
     try {
-      await cookRequest(code, token, who, emoji, again);
+      return await cookRequest(code, token, who, emoji, again);
     } finally {
       version.current++;
       await refresh();

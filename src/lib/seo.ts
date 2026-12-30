@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { routing } from '@/i18n/routing';
 import { siteConfig } from '@/lib/config';
 import type { Emoji } from '@/types/emoji';
@@ -63,4 +64,23 @@ export function buildOgImageUrl({
   if (image) params.set('image', image);
   const query = params.toString();
   return `${baseUrl}${ogPath}${query ? `?${query}` : ''}`;
+}
+
+/** Everything a normal page needs in its head. */
+export function pageMetadata({ title, description, path, locale, image = `${siteConfig.url}/og-image.png` }: {
+  title: string;
+  description: string;
+  path: string;
+  locale: string;
+  image?: string;
+}): Metadata {
+  const alternates = buildAlternates(path, locale);
+  return {
+    metadataBase: new URL(siteConfig.url),
+    title: { absolute: title },
+    description,
+    alternates,
+    openGraph: { title, description, type: 'website', siteName: siteConfig.name, url: alternates.canonical, images: [{ url: image, alt: title }] },
+    twitter: { card: 'summary_large_image', title, description, images: [image] },
+  };
 }

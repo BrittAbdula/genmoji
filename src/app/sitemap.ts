@@ -1,139 +1,62 @@
-import { MetadataRoute } from "next";
-import { Emoji } from "@/types/emoji";
-import { getEmojiGroups, getEmojis } from "@/lib/api";
-import { routing } from "@/i18n/routing";
-import { buildCanonicalUrl, isIndexableEmoji } from "@/lib/seo";
+import type { MetadataRoute } from 'next';
+import { getEmojiGroups, getEmojis } from '@/lib/api';
+import { routing } from '@/i18n/routing';
+import { CATEGORY_LABELS } from '@/lib/categories';
+import { buildCanonicalUrl } from '@/lib/seo';
+import { filterSfw } from '@/lib/sfw-filter';
+import { STYLES } from '@/lib/styles';
+import type { Emoji } from '@/types/emoji';
 
-// Static routes
-const routes = [
-  '',
-  'gallery',
-  'model',
-  'color',
-  'category',
-  'styles',
-  'prompts',
-  'genmoji-maker',
-  'sticker-maker',
-  'mascot-maker',
+const PAGES = [
+  '', 'pricing', 'explore', 'genmoji-maker', 'sticker-maker', 'mascot-maker',
+  'gallery', 'category', 'color', 'model', 'styles', 'prompts',
+  'privacy-policy', 'terms-of-service', 'refund-policy',
 ];
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const now = new Date();
-  const locales = routing.locales;
-  const maxEmojis = Number(process.env.SITEMAP_MAX_EMOJIS || 3000);
+/** The API answers at most this many at a time. */
+const BATCH = 100;
+const PARALLEL = 6;
 
-  // Generate static routes for all locales
-  const staticRoutes = locales.flatMap((locale) =>
-    routes.map((route) => ({
-      url: buildCanonicalUrl(route, locale),
-      lastModified: now,
-      changeFrequency: 'daily' as const,
-      priority: route === '' ? 1.0 : 0.8,
-    }))
-  );
-
-  try {
-    // Fetch indexable emojis for sitemap
-    const emojis: Emoji[] = [];
-    const batchSize = 100;
-    let offset = 0;
-
-    while (emojis.length < maxEmojis) {
-      const batch = await getEmojis(offset, batchSize, 'en', { isIndexable: true, sort: 'quality' });
-      if (batch.length === 0) break; // No more emojis to fetch
-      emojis.push(...batch.filter(isIndexableEmoji));
-      offset += batchSize;
-
-      // If we got less than batchSize, we've reached the end
-      if (batch.length < batchSize) break;
-    }
-
-    // Trim to exactly maxEmojis if we got more
-    emojis.splice(maxEmojis);
-
-    // Generate emoji routes for all locales
-    const emojiRoutes = locales.flatMap((locale) =>
-      emojis.map((emoji: Emoji) => ({
-        url: buildCanonicalUrl(`/emoji/${emoji.slug}`, locale),
-        lastModified: emoji.created_at ? new Date(emoji.created_at) : now,
-        changeFrequency: 'weekly' as const,
-        priority: 0.6,
-      }))
-    );
-
-    const groups = await getEmojiGroups('en');
-    const models = groups.models;
-    const colors = groups.colors;
-    const categories = groups.categories;
-
-    // Styles detail pages based on available styles
-    const styleIds = [
-      'genmoji',
-      'sticker',
-      'chibi',
-      'plushie',
-      'keychain',
-      'doodle',
-      'gemstickers',
-      'pixel',
-      'handdrawn',
-      '3d',
-      'claymation',
-      'origami',
-      'cross-stitch',
-      'steampunk',
-      'liquid-metal',
-      'flower-petals',
-    ] as const;
-
-    let dynamicRoutes: MetadataRoute.Sitemap = locales.flatMap((locale) =>
-      models.filter((model) => model.name).map((model) => ({
-        url: buildCanonicalUrl(`/model/${model.name}`, locale),
-        lastModified: now,
-        changeFrequency: 'monthly' as const,
-        priority: 0.8,
-      }))
-    );
-
-    dynamicRoutes = dynamicRoutes.concat(
-      locales.flatMap((locale) =>
-        colors.filter((color) => color.name).map((color) => ({
-          url: buildCanonicalUrl(`/color/${color.name}`, locale),
-          lastModified: now,
-          changeFrequency: 'monthly' as const,
-          priority: 0.8,
-        }))
-      )
-    );
-
-    dynamicRoutes = dynamicRoutes.concat(
-      locales.flatMap((locale) =>
-        categories.filter((category) => category.name).map((category) => ({
-          url: buildCanonicalUrl(`/category/${category.name}`, locale),
-          lastModified: now,
-          changeFrequency: 'monthly' as const,
-          priority: 0.8,
-        }))
-      )
-    );
-
-    // Add /styles/[style] pages
-    dynamicRoutes = dynamicRoutes.concat(
-      locales.flatMap((locale) =>
-        styleIds.map((id) => ({
-          url: buildCanonicalUrl(`/styles/${id}`, locale),
-          lastModified: now,
-          changeFrequency: 'monthly' as const,
-          priority: 0.7,
-        }))
-      )
-    );
-
-    return [...staticRoutes, ...dynamicRoutes, ...emojiRoutes];
-  } catch (error) {
-    console.error('Error generating sitemap:', error);
-    // If fetching dynamic data fails, at least return static routes
-    return staticRoutes;
+/** The best emoji that have a page worth finding. A slug with "--" is a repeat of another one. */
+async function bestEmojis(max: number): Promise<Emoji[]> {
+  const found: Emoji[] = [];
+  for (let from = 0; found.length < max; from += BATCH * PARALLEL) {
+    const batches = await Promise.all(Array.from({ length: PARALLEL }, (_, i) =>
+      getEmojis(from + i * BATCH, BATCH, 'en', { isIndexable: true, sort: 'quality' }).catch((error) => {
+        console.error('Sitemap: a batch of emoji is missing', from + i * BATCH, error);
+        return null;
+      })));
+    const rows = batches.flatMap((batch) => batch ?? []);
+    found.push(...filterSfw(rows).filter((emoji) => !emoji.slug.includes('--')));
+    // Either the end of the list or an API that is down.
+    if (batches.at(-1) === null ? !rows.length : batches.at(-1)!.length < BATCH) break;
   }
+  return found.slice(0, max);
+}
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const [emojis, groups] = await Promise.all([
+    bestEmojis(Number(process.env.SITEMAP_MAX_EMOJIS || 3000)),
+    getEmojiGroups('en').catch((error) => {
+      console.error('Sitemap: groups are missing', error);
+      return { models: [], categories: [], colors: [] };
+    }),
+  ]);
+  const names = (list: { name: string }[]) => list.map((item) => item.name).filter(Boolean);
+  const paths = [
+    ...PAGES,
+    ...STYLES.map(({ id }) => `styles/${id}`),
+    ...Object.keys(CATEGORY_LABELS).map((name) => `prompts/${name}`),
+    ...names(groups.categories).map((name) => `category/${name}`),
+    ...names(groups.colors).map((name) => `color/${name}`),
+    ...names(groups.models).map((name) => `model/${name}`),
+  ];
+
+  return [
+    ...routing.locales.flatMap((locale) => paths.map((path) => ({ url: buildCanonicalUrl(path, locale) }))),
+    ...routing.locales.flatMap((locale) => emojis.map((emoji) => ({
+      url: buildCanonicalUrl(`/emoji/${emoji.slug}`, locale),
+      ...(emoji.created_at && { lastModified: new Date(emoji.created_at) }),
+    }))),
+  ];
 }

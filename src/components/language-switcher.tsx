@@ -37,20 +37,18 @@ export function LanguageSwitcher({ className, ...props }: LanguageSwitcherProps)
     <div className={cn(className)}>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" className="relative">
-            <GlobeIcon className="h-5 w-5" />
+          <Button variant="ghost" className="gap-1.5 rounded-full px-3 font-semibold hover:bg-ink/10 hover:text-inherit">
+            <GlobeIcon className="!size-5" aria-hidden />
             <span className="sr-only">{t('switchLanguage')}</span>
-            <span className="absolute -bottom-1 -right-1 text-xs font-bold">
-              {locale.toUpperCase()}
-            </span>
+            <span aria-hidden>{locale.toUpperCase()}</span>
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
+        <DropdownMenuContent align="end" className="rounded-2xl p-2">
           {Object.entries(localeNames).map(([key, name]) => (
             <DropdownMenuItem
               key={key}
               onClick={() => switchLocale(key as keyof typeof localeNames)}
-              className={locale === key ? 'bg-accent' : ''}
+              className={cn('rounded-xl py-2.5', locale === key && 'bg-brand-soft font-semibold')}
             >
               {name}
             </DropdownMenuItem>
