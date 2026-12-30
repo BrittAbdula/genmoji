@@ -46,7 +46,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const paths = [
     ...PAGES,
     ...STYLES.map(({ id }) => `styles/${id}`),
-    ...Object.keys(CATEGORY_LABELS).map((name) => `prompts/${name}`),
+    // "all" repeats /prompts and is not indexed.
+    ...Object.keys(CATEGORY_LABELS).filter((name) => name !== 'all').map((name) => `prompts/${name}`),
     ...names(groups.categories).map((name) => `category/${name}`),
     ...names(groups.colors).map((name) => `color/${name}`),
     ...names(groups.models).map((name) => `model/${name}`),
