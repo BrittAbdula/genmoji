@@ -23,7 +23,7 @@ export function Header() {
   const copy = getSiteCopy(useLocale());
   const { isLoggedIn, checkAuth } = useAuthStore();
   // The homepage and the boards are the product itself, so there the button would lead to where you are.
-  const playing = pathname === '/' || pathname.startsWith('/duo');
+  const playing = pathname === '/' || /^\/(duo|wall|pictures|settings|app)(\/|$)/.test(pathname);
 
   useEffect(() => {
     checkAuth();
@@ -40,6 +40,8 @@ export function Header() {
         <div className="hidden items-center gap-1 lg:flex">
           <nav className="mr-1 flex items-center gap-1">
             <Link href="/#how" className={navLink}>{copy.how}</Link>
+            <Link href="/wall" aria-current={pathname === '/wall' ? 'page' : undefined} className={cn(navLink, pathname === '/wall' && 'bg-ink/10')}>{copy.wall}</Link>
+            <Link href="/app" aria-current={pathname === '/app' ? 'page' : undefined} className={cn(navLink, pathname === '/app' && 'bg-ink/10')}>{copy.app}</Link>
             <Link href="/pricing" aria-current={pathname === '/pricing' ? 'page' : undefined} className={cn(navLink, pathname === '/pricing' && 'bg-ink/10')}>{copy.pricing}</Link>
           </nav>
           <LanguageSwitcher />

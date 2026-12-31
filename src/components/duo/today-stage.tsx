@@ -47,7 +47,7 @@ export function TodayStage({ code, me, today, copy, onIn, onInvite, onUse }: Tod
   };
 
   if (!isDrawing && (!file || !today.gap)) {
-    return <p className="bg-brand-sky px-6 pb-3 pt-1 text-center text-sm font-medium text-ink">{copy.noLookToday}</p>;
+    return <p className="px-6 pb-3 pt-1 text-center text-sm font-medium text-ink">{copy.noLookToday}</p>;
   }
 
   const title = isDrawing
@@ -61,7 +61,7 @@ export function TodayStage({ code, me, today, copy, onIn, onInvite, onUse }: Tod
     : copy.bothNeeded;
 
   return (
-    <section className="px-4 pb-6 pt-4 text-ink transition-colors duration-500 md:pt-6" style={{ backgroundColor: `hsl(var(--tint-${today.look.tint}))` }}>
+    <section className="px-4 pb-6 pt-4 text-ink md:pt-6">
       <div className="mx-auto flex max-w-sm flex-col items-center text-center">
         {/* Always two lines high, so nothing jumps when somebody comes in. */}
         <h1 className="flex min-h-[2.3em] items-end whitespace-pre-line text-balance font-display text-[2rem] font-semibold leading-[1.15] md:text-4xl md:leading-[1.15]" aria-live="polite">{title}</h1>

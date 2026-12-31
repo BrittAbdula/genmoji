@@ -1,5 +1,4 @@
-/** Background of the playground for each emoji. The colors are in globals.css. */
-export type Tint = 'sky' | 'sun' | 'rose' | 'leaf' | 'lilac' | 'peach';
+import type { Tint } from '@/lib/background';
 
 /** The 30 emoji of the duo board, best ones first: phones show only the first few without scrolling. */
 export const EMOJIS = [

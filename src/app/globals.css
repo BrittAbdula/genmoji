@@ -140,6 +140,10 @@
 [data-tint="leaf"] { --tint: var(--tint-leaf); }
 [data-tint="lilac"] { --tint: var(--tint-lilac); }
 [data-tint="peach"] { --tint: var(--tint-peach); }
+[data-tint="white"] { --tint: var(--background); }
+/* The color of a page before its scripts have started. */
+html:not([data-tint]):has([data-page-tint="sun"]) { --tint: var(--tint-sun); }
+html:not([data-tint]):has([data-page-tint="lilac"]) { --tint: var(--tint-lilac); }
 
 /* The two heads in the logo take turns bobbing: once when the page opens, and while pointed at. */
 @media (prefers-reduced-motion: no-preference) {
@@ -188,6 +192,16 @@
 @keyframes spark-fly {
   from { transform: translateY(-5rem) scale(0.4); }
   to { transform: translateY(-11rem) scale(1); opacity: 0; }
+}
+/* Somebody lands on the wall, and everybody there stands a little restless. */
+@keyframes wall-land {
+  from { transform: scale(0.5) rotate(-8deg); opacity: 0; }
+  60% { transform: scale(1.08) rotate(3deg); opacity: 1; }
+  to { transform: none; }
+}
+@keyframes wall-sway {
+  0%, 100% { transform: rotate(-1.5deg); }
+  50% { transform: rotate(1.5deg); }
 }
 @keyframes emoji-drop {
   0% { transform: translateY(-35%) scale(0.4); opacity: 0; animation-timing-function: ease-out; }

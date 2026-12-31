@@ -5,6 +5,7 @@ import { Menu } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { LoginDialog } from '@/components/login-dialog';
+import { getMineCopy } from '@/components/mine/copy';
 import { getSiteCopy } from '@/components/site/copy';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -13,25 +14,32 @@ import { Drawer, DrawerContent, DrawerTitle, DrawerTrigger } from '@/components/
 import { initials, ProBadge } from '@/components/user-menu';
 import { usePlan } from '@/hooks/use-plan';
 import { Link } from '@/i18n/routing';
+import { listPlaces } from '@/lib/places';
 import { useAuthStore } from '@/store/auth-store';
 
 export function MobileDrawer() {
   const t = useTranslations('auth');
-  const copy = getSiteCopy(useLocale());
+  const locale = useLocale();
+  const copy = getSiteCopy(locale);
   const { isLoggedIn, user, logout } = useAuthStore();
   const { plan, isPro, left } = usePlan();
   const [open, setOpen] = useState(false);
+  /** Pictures and settings only exist for people who have made something on this device. */
+  const [hasPlaces, setHasPlaces] = useState(false);
   const close = () => setOpen(false);
 
   const links = [
     { href: '/#how', label: copy.how },
+    { href: '/wall', label: copy.wall },
+    ...(hasPlaces ? [{ href: '/pictures', label: getMineCopy(locale).picturesTitle }, { href: '/settings', label: getMineCopy(locale).settings }] : []),
+    { href: '/app', label: copy.app },
     { href: '/pricing', label: copy.pricing },
     ...(isLoggedIn ? [{ href: '/my-emojis', label: t('my_emojis') }] : []),
     ...(isPro ? [{ href: '/subscription', label: t('manage_subscription') }] : []),
   ];
 
   return (
-    <Drawer open={open} onOpenChange={setOpen}>
+    <Drawer open={open} onOpenChange={(isOpen) => { setHasPlaces(listPlaces().length > 0); setOpen(isOpen); }}>
       <DrawerTrigger aria-label={copy.menu} className="-mr-2 grid size-11 place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring">
         <Menu className="size-6" aria-hidden />
       </DrawerTrigger>

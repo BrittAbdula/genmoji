@@ -14,7 +14,6 @@ const zh = {
   inviteTitle: (name: string) => `${name}想和你一起变表情`,
   inviteBody: '就差你了。传一张照片，你俩就动起来。',
   aloneStill: (name: string) => `${name}一个人只能画静态的`,
-  inviteFull: '这个表情板已经有两个人了',
   startOwn: '自己开一个',
 
   // A pair with a gap: the invitation, the link's preview and the daily look.
@@ -38,7 +37,7 @@ const zh = {
   goGet: (name: string) => `叫${name}来`,
   sendIt: '发出去',
   tomorrow: '明天有新造型，打开这个链接接着变',
-  noLookToday: '今天的造型没画出来，明天还有新的',
+  noLookToday: '今天没有造型，明天有新的',
   getApp: '装上 App，明天接着变',
   openApp: '在 C’mere 里打开',
   noApp: '这台手机还没装 C’mere',
@@ -122,7 +121,6 @@ const en: typeof zh = {
   inviteTitle: (name) => `${name} wants to be emoji with you`,
   inviteBody: 'You’re the missing half. Add a photo and you both start moving.',
   aloneStill: (name) => `Alone, ${name} can only hold still`,
-  inviteFull: 'This board already has two people',
   startOwn: 'Start your own',
 
   gapTitle: (name) => `${name}’s in.\nYou in?`,
@@ -145,7 +143,7 @@ const en: typeof zh = {
   goGet: (name) => `Go get ${name}`,
   sendIt: 'Send it',
   tomorrow: 'Next look lands tomorrow. This link takes you there',
-  noLookToday: 'Today’s look didn’t make it. A new one lands tomorrow',
+  noLookToday: 'No look today. A new one lands tomorrow',
   getApp: 'Get the app, do it again tomorrow',
   openApp: 'Open in C’mere',
   noApp: 'C’mere isn’t on this iPhone yet',
@@ -228,7 +226,6 @@ const ja: typeof zh = {
   inviteTitle: (name) => `${name}さんが一緒に絵文字になりたがっています`,
   inviteBody: 'あとはあなただけ。写真を追加すると、ふたりが動き出します。',
   aloneStill: (name) => `${name}さんひとりでは静止画だけ`,
-  inviteFull: 'このボードにはもうふたりいます',
   startOwn: '自分で始める',
 
   gapTitle: (name) => `${name}さんは変身ずみ\nあとはあなただけ`,
@@ -251,7 +248,7 @@ const ja: typeof zh = {
   goGet: (name) => `${name}さんを呼ぶ`,
   sendIt: '送る',
   tomorrow: '明日は新しい姿。このリンクを開けば続きができます',
-  noLookToday: '今日の姿は描けませんでした。明日また新しい姿が届きます',
+  noLookToday: '今日の姿はありません。明日また新しい姿が届きます',
   getApp: 'アプリを入れて明日も変身',
   openApp: 'C’mereで開く',
   noApp: 'このiPhoneにはまだC’mereが入っていません',
@@ -334,7 +331,6 @@ const fr: typeof zh = {
   inviteTitle: (name) => `${name} veut devenir un emoji avec vous`,
   inviteBody: 'Il ne manque que vous. Ajoutez une photo et vous bougerez tous les deux.',
   aloneStill: (name) => `Sans vous, ${name} reste immobile`,
-  inviteFull: 'Ce tableau compte déjà deux personnes',
   startOwn: 'Créer le vôtre',
 
   gapTitle: (name) => `${name} est là.\nEt vous ?`,
@@ -357,7 +353,7 @@ const fr: typeof zh = {
   goGet: (name) => `Appeler ${name}`,
   sendIt: 'Envoyer',
   tomorrow: 'Nouveau look demain, à cette même adresse',
-  noLookToday: 'Le look du jour a échoué. Un nouveau arrive demain',
+  noLookToday: 'Pas de look aujourd’hui. Un nouveau arrive demain',
   getApp: 'Prendre l’appli et continuer demain',
   openApp: 'Ouvrir dans C’mere',
   noApp: 'C’mere n’est pas encore sur cet iPhone',

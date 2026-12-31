@@ -2,6 +2,8 @@
 export interface SiteCopy {
   how: string;
   pricing: string;
+  wall: string;
+  app: string;
   tryIt: string;
   menu: string;
   allPages: string;
@@ -14,6 +16,8 @@ export interface SiteCopy {
 const en: SiteCopy = {
   how: 'How it works',
   pricing: 'Pricing',
+  wall: 'Group wall',
+  app: 'The app',
   tryIt: 'Make my emoji',
   menu: 'Menu',
   allPages: 'All pages',
@@ -30,6 +34,8 @@ const en: SiteCopy = {
 const zh: SiteCopy = {
   how: '怎么玩',
   pricing: '价格',
+  wall: '多人墙',
+  app: 'App',
   tryIt: '做我的表情',
   menu: '菜单',
   allPages: '全部页面',
@@ -46,6 +52,8 @@ const zh: SiteCopy = {
 const ja: SiteCopy = {
   how: '使い方',
   pricing: '料金',
+  wall: 'みんなのウォール',
+  app: 'アプリ',
   tryIt: '絵文字になる',
   menu: 'メニュー',
   allPages: 'すべてのページ',
@@ -62,6 +70,8 @@ const ja: SiteCopy = {
 const fr: SiteCopy = {
   how: 'Comment ça marche',
   pricing: 'Tarifs',
+  wall: 'Mur de groupe',
+  app: 'L’application',
   tryIt: 'Créer mon emoji',
   menu: 'Menu',
   allPages: 'Toutes les pages',

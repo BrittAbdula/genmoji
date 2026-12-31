@@ -292,7 +292,7 @@
     },
     "privacyPolicy": {
       "title": "Privacy Policy",
-      "effectiveDate": "Effective Date: January 21, 2025",
+      "effectiveDate": "Effective Date: December 30, 2026",
       "introduction": "Genmoji Online (\"we\", \"our\", \"us\") is committed to protecting your privacy. This Privacy Policy explains how we collect, use, and disclose information when you use our service.",
       "informationWeCollect": {
         "title": "1. Information We Collect",
@@ -301,7 +301,9 @@
           "Account information (email, username)",
           "Usage data (genmojis created, prompts used)",
           "Device information (IP address, browser type)",
-          "Analytics data through Google Analytics"
+          "Analytics data through Google Analytics",
+          "Drawings made from your selfies and the names you type in. The selfies go to a third-party image service to be drawn, are deleted there after 24 hours and are not kept by us",
+          "Your e-mail address and the kind of phone you have, if you join the waiting list for the app"
         ]
       },
       "howWeUse": {
@@ -311,13 +313,16 @@
           "Provide and improve our services",
           "Analyze usage patterns",
           "Communicate with users",
-          "Ensure service security"
+          "Ensure service security",
+          "Show your drawings to the people you share a link with. Anyone who has the link to a group wall can see the drawings on it",
+          "Write to you once when the app for your phone is ready, if you are on the waiting list"
         ]
       },
       "dataSharing": {
         "title": "3. Data Sharing",
         "description": "We do not sell your personal information. We may share information with:",
         "items": [
+          "Image services that draw the pictures",
           "Service providers (e.g., Google Analytics)",
           "Legal authorities when required by law"
         ]
@@ -328,7 +333,7 @@
       },
       "yourRights": {
         "title": "5. Your Rights",
-        "description": "You have the right to access, correct, or delete your personal information. Contact us at support@genmojionline.com to exercise these rights."
+        "description": "You have the right to access, correct, or delete your personal information. Contact us at support@genmojionline.com to exercise these rights. You can delete your drawings and pictures yourself at any time under Settings. To be taken off the waiting list for the app, write to the same address."
       },
       "changes": {
         "title": "6. Changes to This Policy",

@@ -1,17 +1,22 @@
 "use client";
 
 import { useEffect, useRef, useState } from 'react';
+import { useLocale } from 'next-intl';
 import { MotionConfig, motion } from 'framer-motion';
 import { Link2, LoaderCircle, Lock, Plus, RotateCcw, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { usePlan } from '@/hooks/use-plan';
-import { Link } from '@/i18n/routing';
+import { getPlacesCopy } from '@/components/places/copy';
+import { PlaceBar } from '@/components/places/place-bar';
+import { Link, useRouter } from '@/i18n/routing';
+import { useTint } from '@/lib/background';
+import { describePlace, savePlace } from '@/lib/places';
 import { copyText } from '@/lib/sharing';
 import { cn } from '@/lib/utils';
 import { APP_STORE_URL } from '@/lib/app';
-import { appUrl, deleteRoom, isMoving, pictureSrc, replaceAvatar, sayIn, shrinkPhoto, track, type Picture, type Role, type Who } from './api';
+import { appUrl, deleteRoom, displayUrl, isMoving, openWall, pictureSrc, replaceAvatar, sayIn, shrinkPhoto, track, type Picture, type Role, type Who } from './api';
 import { errorText, type DuoCopy } from './copy';
 import { EmojiDialog } from './emoji-dialog';
 import { MovingPicture } from './moving-picture';
@@ -45,6 +50,8 @@ const rolesOf = (who: Who): Role[] => (who === 'duo' ? ['host', 'guest'] : [who]
 
 export function DuoBoard({ code, token, copy, onLeave }: DuoBoardProps) {
   const { board, error, cook, refresh } = useBoard(code, token);
+  const router = useRouter();
+  const places = getPlacesCopy(useLocale());
   const [tab, setTab] = useState<Who | null>(null);
   const [open, setOpen] = useState<{ who: Who; emoji: string } | null>(null);
   const [notice, setNotice] = useState<{ text: string; pro?: boolean } | null>(() => (window.location.hash === '#no-app' ? { text: copy.noApp } : null));
@@ -103,6 +110,15 @@ export function DuoBoard({ code, token, copy, onLeave }: DuoBoardProps) {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [board, wishes]);
+
+  const [hostNow, guestNow] = (['host', 'guest'] as const).map((role) => board?.members.find((m) => m.role === role));
+  const [meNow, friendNow] = board?.me === 'host' ? [hostNow, guestNow] : [guestNow, hostNow];
+  // For the menu on top, the page with all pictures and the settings.
+  useEffect(() => {
+    if (!meNow) return;
+    describePlace('board', code, { name: friendNow?.name ?? '', face: friendNow?.avatar.file ?? null, me: { name: meNow.name, face: meNow.avatar.file } });
+  }, [code, meNow?.name, meNow?.avatar.file, friendNow?.name, friendNow?.avatar.file]);
+  useTint(board?.today?.look.tint ?? 'sky');
 
   if (!board) {
     return (
@@ -183,8 +199,22 @@ export function DuoBoard({ code, token, copy, onLeave }: DuoBoardProps) {
   return (
     <MotionConfig reducedMotion="user">
       <main className="pb-12">
+        <div className="tinted transition-colors duration-500">
+        <PlaceBar kind="board" code={code} name={friend?.name ?? places.justYou} face={me?.avatar.file ? displayUrl(me.avatar.file) : null} />
+        {board.me === 'host' && (board.asked || board.wall) && (
+          <WallCard
+            title={board.asked ? places.wantsIn : null}
+            note={places.wantsInNote}
+            label={board.asked ? places.openWall : places.seeWall}
+            onGo={() => attempt(async () => {
+              const wall = await openWall(code, token);
+              if (wall.token) savePlace('wall', wall.code, wall.token);
+              router.push(`/wall/${wall.code}`);
+            })}
+          />
+        )}
         {offersApp && (
-          <div className="bg-brand-sky px-4 pt-3 text-center">
+          <div className="px-4 pt-3 text-center">
             <Button asChild variant={hasApp ? 'ink' : 'ink-outline'} className="h-12 px-6 text-base">
               <a href={hasApp ? appUrl(code, token) : APP_STORE_URL!}>{hasApp ? copy.openApp : copy.getApp}</a>
             </Button>
@@ -209,8 +239,9 @@ export function DuoBoard({ code, token, copy, onLeave }: DuoBoardProps) {
             }}
           />
         )}
+        </div>
         <Tabs value={who} onValueChange={(v) => setTab(v as Who)}>
-          <div className={cn('bg-brand-sky px-3 pb-4', today ? 'pt-4' : 'pt-1 md:pt-5')}>
+          <div className={cn('tinted px-3 pb-4 text-ink transition-colors duration-500', today ? 'pt-4' : 'pt-3 md:pt-5')}>
           <TabsList className="mx-auto grid h-auto w-full max-w-xl grid-cols-3 gap-1.5 bg-transparent p-0 text-ink">
             <PersonTab value="host" label={host?.name ?? ''} pictures={[host?.avatar]} />
             <PersonTab value="guest" label={guest?.name ?? copy.waitingFriend} pictures={[guest?.avatar]} empty={!guest} />
@@ -295,7 +326,8 @@ export function DuoBoard({ code, token, copy, onLeave }: DuoBoardProps) {
           </TabsContent>
         </Tabs>
 
-        <footer className="mt-10 flex justify-center gap-2 text-muted-foreground">
+        <p className="mt-10 text-center"><Link href="/app" className="rounded-full px-3 py-2 font-semibold underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring">{places.appLine}</Link></p>
+        <footer className="mt-4 flex justify-center gap-2 text-muted-foreground">
           <input
             ref={photoInput}
             type="file"
@@ -375,6 +407,18 @@ export function DuoBoard({ code, token, copy, onLeave }: DuoBoardProps) {
         </p>
       )}
     </MotionConfig>
+  );
+}
+
+/** Somebody came too late for this board: with a wall there is room for everybody. */
+function WallCard({ title, note, label, onGo }: { title: string | null; note: string; label: string; onGo: () => void }) {
+  if (!title) return <p className="pt-2 text-center"><button type="button" onClick={onGo} className="rounded-full px-3 py-1.5 font-semibold text-ink underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring">{label}</button></p>;
+  return (
+    <section className="mx-auto mt-3 flex w-[calc(100%-2rem)] max-w-xl flex-col items-start gap-2 rounded-[2rem] p-5 text-ink" style={{ backgroundColor: 'hsl(var(--tint-lilac))' }}>
+      <h2 className="font-display text-2xl font-semibold leading-tight">{title}</h2>
+      <p className="text-pretty leading-snug">{note}</p>
+      <Button variant="ink" className="mt-1.5 h-12 px-6 text-base" onClick={onGo}>{label}</Button>
+    </section>
   );
 }
 

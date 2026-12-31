@@ -17,6 +17,8 @@ import { usePictures } from './use-pictures';
 
 interface PictureDialogProps {
   title: string;
+  /** Puts the title and this line above the picture. Otherwise the title is only read out. */
+  caption?: string;
   /** Shown, sent and saved as it is, so holding it in the browser gives the same picture as the buttons. */
   picture: SendPicture;
   /** A larger version for saving, if there is one. */
@@ -33,7 +35,7 @@ interface PictureDialogProps {
 /** Fixed colors: they stand for chat apps, not for our own theme. Same order as copy.backgrounds. */
 const BACKGROUNDS = ['#9FD8FF', '#FFFFFF', '#1B1D24'];
 
-export function PictureDialog({ title, picture, original, set = [], friend, onUse, onClose, children }: PictureDialogProps) {
+export function PictureDialog({ title, caption, picture, original, set = [], friend, onUse, onClose, children }: PictureDialogProps) {
   const locale = useLocale();
   const copy = getSendCopy(locale);
   const [device] = useState(detectDevice);
@@ -97,7 +99,7 @@ export function PictureDialog({ title, picture, original, set = [], friend, onUs
           !inLibrary && (background === 2 ? '[&>button]:text-white' : '[&>button]:text-coal'),
         )}
       >
-        <DialogTitle className="sr-only">{title}</DialogTitle>
+        {(!caption || inLibrary) && <DialogTitle className="sr-only">{title}</DialogTitle>}
         <DialogDescription className="sr-only">{inLibrary ? copy.library : copy.send}</DialogDescription>
 
         {inLibrary ? (
@@ -114,6 +116,12 @@ export function PictureDialog({ title, picture, original, set = [], friend, onUs
         ) : (
           <>
             <div className="px-6 pb-5 pt-10 transition-colors" style={{ backgroundColor: BACKGROUNDS[background] }}>
+              {caption && (
+                <div className={cn('-mt-3 mb-4 text-center', background === 2 ? 'text-white' : 'text-coal')}>
+                  <DialogTitle className="text-balance px-4 font-display text-[1.7rem] font-semibold leading-tight tracking-normal first-letter:uppercase">{title}</DialogTitle>
+                  <p>{caption}</p>
+                </div>
+              )}
               <MovingPicture pressable src={picture.src} alt={title} className="mx-auto aspect-square w-52 max-w-full object-contain" />
               <div className="mt-4 flex items-center justify-center gap-2.5" role="group" aria-label={copy.chatBackground}>
                 <span className={cn('mr-1 text-sm font-semibold', background === 2 ? 'text-white' : 'text-coal')}>{copy.chatBackground}</span>

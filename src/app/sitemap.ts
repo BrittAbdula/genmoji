@@ -8,7 +8,7 @@ import { STYLES } from '@/lib/styles';
 import type { Emoji } from '@/types/emoji';
 
 const PAGES = [
-  '', 'pricing', 'explore', 'genmoji-maker', 'sticker-maker', 'mascot-maker',
+  '', 'wall', 'app', 'pricing', 'explore', 'genmoji-maker', 'sticker-maker', 'mascot-maker',
   'gallery', 'category', 'color', 'model', 'styles', 'prompts',
   'privacy-policy', 'terms-of-service', 'refund-policy',
 ];

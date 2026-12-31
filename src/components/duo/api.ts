@@ -1,4 +1,6 @@
 import { API_BASE_URL } from '@/lib/api-config';
+import type { Tint } from '@/lib/background';
+import { forgetPlace, listPlaces, savePlace, tokenOf } from '@/lib/places';
 import type { PictureUse } from '@/lib/sharing';
 import { useAuthStore } from '@/store/auth-store';
 
@@ -32,7 +34,6 @@ export interface Today {
   together: number;
 }
 
-export type Tint = 'sky' | 'sun' | 'rose' | 'leaf' | 'lilac' | 'peach';
 
 export interface Board {
   code: string;
@@ -46,6 +47,10 @@ export interface Board {
   leftSolo: number;
   /** Null for pairs without the app. */
   today: Today | null;
+  /** Somebody opened the link too late and wants in. */
+  asked: boolean;
+  /** The wall this board opened for everybody else. */
+  wall: string | null;
 }
 
 export interface Invite {
@@ -60,6 +65,20 @@ export interface Invite {
   ready?: string | null;
   waitingFor?: string | null;
   samples: string[];
+  /** Whoever took the place first, for people who come too late. */
+  friend: { name: string; avatar: string | null } | null;
+  asked: boolean;
+  wall: string | null;
+}
+
+/** Something this board made, for the page with all pictures. */
+export interface MadePicture {
+  id: string;
+  who: Who;
+  file: string;
+  at: number;
+  emoji: string | null;
+  look: { key: string; name: string; tint: Tint } | null;
 }
 
 export class DuoApiError extends Error {}
@@ -78,10 +97,10 @@ export const chatUrl = (file: string) => imageUrl(file.replace(/\.(gif|png)$/, '
 /** Best version of a picture that can be shown right now. */
 export const pictureSrc = (picture?: Picture) => picture?.preview ?? (picture?.file ? displayUrl(picture.file) : null);
 
-async function request<T>(path: string, init: RequestInit = {}, token?: string): Promise<T> {
+export async function callApi<T>(path: string, init: RequestInit = {}, token?: string): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(`${DUO_API_URL}/duo${path}`, {
+    res = await fetch(DUO_API_URL + path, {
       ...init,
       cache: 'no-store',
       headers: { ...init.headers, ...(token ? { Authorization: `Bearer ${token}` } : {}) },
@@ -94,7 +113,9 @@ async function request<T>(path: string, init: RequestInit = {}, token?: string):
   return body as T;
 }
 
-const json = (data: unknown): RequestInit => ({
+const request = <T>(path: string, init?: RequestInit, token?: string) => callApi<T>(`/duo${path}`, init, token);
+
+export const json = (data: unknown): RequestInit => ({
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify(data),
@@ -127,6 +148,26 @@ export const cook = (code: string, token: string, who: Who, emoji: string, again
     token,
   ).then((r) => r.credits);
 
+/** The place was taken. Lets the host know that one more would like to come. */
+export const askIn = (code: string) => request(`/invite/${code}/ask`, { method: 'POST' });
+
+/** Opens a wall for everybody else, with the host already on it. No token if it was open before. */
+export const openWall = (code: string, token: string) =>
+  request<{ code: string; token: string | null }>(`/rooms/${code}/wall`, { method: 'POST' }, token);
+
+export const getPictures = (code: string, token: string) =>
+  request<{ me: Role; friend: string | null; pictures: MadePicture[] }>(`/rooms/${code}/pictures`, {}, token);
+
+export const deletePictures = (code: string, token: string, ids: string[]) => request(`/rooms/${code}/pictures/delete`, json({ ids }), token);
+
+/** A new face next to the old one. Nobody sees it until it is chosen. */
+export const drawNewFace = (code: string, token: string, photo: Blob) => request(`/rooms/${code}/avatar/new`, photoForm(photo), token);
+
+export const getNewFace = (code: string, token: string) =>
+  request<{ picture: Picture | null }>(`/rooms/${code}/avatar/new`, {}, token).then((r) => r.picture);
+
+export const chooseFace = (code: string, token: string, takesNew: boolean) => request(`/rooms/${code}/avatar/choose`, json({ takesNew }), token);
+
 /** "I'm in" for today's look. */
 export const sayIn = (code: string, token: string) => request(`/rooms/${code}/today`, { method: 'POST' }, token);
 
@@ -145,36 +186,10 @@ export const deleteRoom = (code: string, token: string) => request(`/rooms/${cod
 export const track = (code: string, token: string, type: 'invite_shared' | PictureUse) =>
   void request(`/rooms/${code}/event`, json({ type }), token).catch(() => {});
 
-// ---------------------------------------------------------------------------
-// This device's rooms. The token is the only proof of membership: there is no login.
-// ---------------------------------------------------------------------------
-
-const KEY = 'duo:rooms';
-type Rooms = Record<string, { token: string; at: number }>;
-
-function readRooms(): Rooms {
-  try {
-    return JSON.parse(localStorage.getItem(KEY) || '{}');
-  } catch {
-    return {};
-  }
-}
-
-export const getToken = (code: string): string | null => readRooms()[code]?.token ?? null;
-
-export function saveToken(code: string, token: string): void {
-  localStorage.setItem(KEY, JSON.stringify({ ...readRooms(), [code]: { token, at: Date.now() } }));
-}
-
-export function forgetRoom(code: string): void {
-  const rooms = readRooms();
-  delete rooms[code];
-  localStorage.setItem(KEY, JSON.stringify(rooms));
-}
-
-export function latestRoom(): string | null {
-  return Object.entries(readRooms()).sort((a, b) => b[1].at - a[1].at)[0]?.[0] ?? null;
-}
+export const getToken = (code: string) => tokenOf('board', code);
+export const saveToken = (code: string, token: string) => savePlace('board', code, token);
+export const forgetRoom = (code: string) => forgetPlace('board', code);
+export const latestRoom = (): string | null => listPlaces('board')[0]?.code ?? null;
 
 /** Shrinks a photo in the browser so uploads stay quick on mobile data. */
 export async function shrinkPhoto(file: File, maxSide = 1024): Promise<Blob> {

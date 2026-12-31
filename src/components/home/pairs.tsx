@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import type { HomeCopy } from './copy';
-import { emojiOf, type EmojiKey, type Tint } from './emojis';
+import type { Tint } from '@/lib/background';
+import { emojiOf, type EmojiKey } from './emojis';
 import { Scene } from './scene';
 import { usePlayground } from './use-playground';
 

@@ -10,10 +10,12 @@ interface MovingPictureProps {
   className?: string;
   /** Lets people hold or drag the picture to copy, save or send it. */
   pressable?: boolean;
+  /** For long lists: waits with loading until it is nearly in view. */
+  lazy?: boolean;
 }
 
 /** An animated picture that shows only its first frame to people who asked their device for less motion. */
-export function MovingPicture({ src, alt, className, pressable = false }: MovingPictureProps) {
+export function MovingPicture({ src, alt, className, pressable = false, lazy = false }: MovingPictureProps) {
   const still = useReducedMotion();
   const canvas = useRef<HTMLCanvasElement>(null);
 
@@ -32,7 +34,7 @@ export function MovingPicture({ src, alt, className, pressable = false }: Moving
   }, [still, src]);
 
   // eslint-disable-next-line @next/next/no-img-element
-  const image = (name: string, look?: string) => <img src={src} alt={name} draggable={pressable} className={look} />;
+  const image = (name: string, look?: string) => <img src={src} alt={name} draggable={pressable} loading={lazy ? 'lazy' : undefined} className={look} />;
   if (!still) return image(alt, className);
 
   const frame = <canvas ref={canvas} role={alt ? 'img' : undefined} aria-label={alt || undefined} className={pressable ? 'size-full object-contain' : className} />;

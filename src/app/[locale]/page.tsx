@@ -10,6 +10,13 @@ import { Playground } from '@/components/home/playground';
 import { Scene } from '@/components/home/scene';
 import { Together } from '@/components/home/together';
 import { Band, Faq, faqLd, Heading, JsonLd } from '@/components/site/blocks';
+import { Button } from '@/components/ui/button';
+import { getWaitlistCopy } from '@/components/waitlist/copy';
+import { PhonePicture } from '@/components/waitlist/phone-picture';
+import { WaitlistForm } from '@/components/waitlist/waitlist-form';
+import { getWallCopy } from '@/components/wall/copy';
+import { SampleCrowd } from '@/components/wall/sample-crowd';
+import { Link } from '@/i18n/routing';
 import { siteConfig } from '@/lib/config';
 import { PRO } from '@/lib/plans';
 import { buildAlternates, buildCanonicalUrl } from '@/lib/seo';
@@ -35,6 +42,8 @@ export default async function Home({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   const copy = getHomeCopy(locale);
+  const wall = getWallCopy(locale);
+  const app = getWaitlistCopy(locale);
   const alt = (key: EmojiKey) => copy.pairAlt(copy.names[key]);
 
   return (
@@ -96,6 +105,15 @@ export default async function Home({ params }: Props) {
         />
       </Band>
 
+      <Band className="bg-[hsl(var(--tint-lilac))] text-ink" inner="grid items-center gap-x-16 gap-y-8 py-14 md:grid-cols-2 md:py-20">
+        <div className="flex min-w-0 flex-col items-start gap-6">
+          <Heading className="whitespace-pre-line md:text-[4rem]">{wall.startTitle}</Heading>
+          <p className="max-w-[26em] text-pretty text-lg md:text-xl">{wall.bandBody}</p>
+          <Button asChild variant="ink" className="h-[3.75rem] px-9 text-xl"><Link href="/wall">{wall.bandButton}</Link></Button>
+        </div>
+        <SampleCrowd className="max-w-[24rem] md:max-w-[30rem]" />
+      </Band>
+
       <Band inner="flex flex-col gap-8 py-14 md:py-24">
         <div>
           <Heading>{copy.pairs.title}</Heading>
@@ -109,6 +127,15 @@ export default async function Home({ params }: Props) {
       </Band>
 
       <Faq title={copy.faqTitle} items={copy.faq} />
+
+      <Band id="app" className="overflow-hidden bg-[hsl(var(--tint-sun))] text-ink" inner="grid items-center gap-x-16 gap-y-10 pt-14 md:grid-cols-2 md:pt-20">
+        <div className="mx-auto flex w-full min-w-0 max-w-md flex-col gap-5 md:mx-0 md:pb-20">
+          <Heading>{app.bandTitle}</Heading>
+          <p className="text-pretty text-lg md:text-xl">{app.body}</p>
+          <WaitlistForm source="home" />
+        </div>
+        <div className="h-[25rem] md:h-[34rem] md:self-end"><PhonePicture copy={app} className="md:w-[20rem]" /></div>
+      </Band>
 
       <Band className="bg-brand-sky text-ink" inner="grid items-end gap-x-14 gap-y-6 pt-14 md:grid-cols-2 md:pt-16">
         <div className="flex min-w-0 flex-col items-center gap-6 text-center md:items-start md:self-center md:pb-14 md:text-left">

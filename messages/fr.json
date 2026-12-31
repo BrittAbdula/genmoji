@@ -612,7 +612,7 @@
     },
     "privacyPolicy": {
       "title": "Politique de Confidentialité",
-      "effectiveDate": "Date d'effet : 21 janvier 2025",
+      "effectiveDate": "Date d'effet : 30 décembre 2026",
       "introduction": "Genmoji Online (« nous », « notre ») s'engage à protéger votre vie privée. Cette politique de confidentialité explique comment nous collectons, utilisons et divulguons les informations lorsque vous utilisez nos services.",
       "informationWeCollect": {
         "title": "1. Informations que nous collectons",
@@ -621,7 +621,9 @@
           "Informations de compte (adresse e-mail, nom d'utilisateur)",
           "Données d'utilisation (genmojis créés, prompts utilisés)",
           "Informations sur l'appareil (adresse IP, type de navigateur)",
-          "Données analytiques collectées via Google Analytics"
+          "Données analytiques collectées via Google Analytics",
+          "Les dessins réalisés à partir de vos selfies et les prénoms saisis. Les selfies sont envoyés à un service d’images tiers pour être dessinés, y sont supprimés au bout de 24 heures et ne sont pas conservés par nous",
+          "Votre adresse e-mail et votre type de téléphone, si vous vous inscrivez à la liste d’attente de l’application"
         ]
       },
       "howWeUse": {
@@ -631,13 +633,16 @@
           "Fournir et améliorer nos services",
           "Analyser les modèles d'utilisation",
           "Communiquer avec les utilisateurs",
-          "Assurer la sécurité des services"
+          "Assurer la sécurité des services",
+          "Montrer vos dessins aux personnes avec qui vous partagez un lien. Toute personne ayant le lien d’un mur de groupe peut voir les dessins qui s’y trouvent",
+          "Vous écrire une seule fois quand l’application pour votre téléphone est prête, si vous êtes sur la liste d’attente"
         ]
       },
       "dataSharing": {
         "title": "3. Partage des données",
         "description": "Nous ne vendons pas vos informations personnelles. Nous pouvons partager les informations dans les cas suivants :",
         "items": [
+          "Des services d’images qui réalisent les dessins",
           "Fournisseurs de services (comme Google Analytics)",
           "Forces de l'ordre lorsque requis par la loi"
         ]
@@ -648,7 +653,7 @@
       },
       "yourRights": {
         "title": "5. Vos droits",
-        "description": "Vous avez le droit d'accéder, de corriger ou de supprimer vos informations personnelles. Pour exercer ces droits, contactez-nous à support@genmojionline.com."
+        "description": "Vous avez le droit d'accéder, de corriger ou de supprimer vos informations personnelles. Pour exercer ces droits, contactez-nous à support@genmojionline.com. Vous pouvez supprimer vous-même vos dessins et vos images à tout moment dans les Réglages. Pour quitter la liste d’attente de l’application, écrivez à la même adresse."
       },
       "changes": {
         "title": "6. Modifications de la politique",

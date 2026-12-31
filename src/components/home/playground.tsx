@@ -4,6 +4,7 @@ import { useCallback, useEffect, useId, useRef, useState, type DragEvent, type F
 import { MotionConfig, motion } from 'framer-motion';
 import { ImagePlus, LoaderCircle } from 'lucide-react';
 import { useLocale } from 'next-intl';
+import { useTint } from '@/lib/background';
 import { createRoom, latestRoom, saveToken, shrinkPhoto } from '@/components/duo/api';
 import { errorText, getCopy } from '@/components/duo/copy';
 import { keepSelfie } from '@/components/duo/selfie';
@@ -44,10 +45,7 @@ export function Playground() {
   useEffect(() => setLastRoom(latestRoom()), []);
 
   // The page takes on the color of the emoji, header included.
-  useEffect(() => {
-    document.documentElement.dataset.tint = emojiOf(picked).tint;
-  }, [picked]);
-  useEffect(() => () => { delete document.documentElement.dataset.tint; }, []);
+  useTint(emojiOf(picked).tint);
 
   const pickFrom = useCallback((key: EmojiKey, byVisitor = true) => {
     const button = root.current?.querySelector(`[data-emoji="${key}"]`);

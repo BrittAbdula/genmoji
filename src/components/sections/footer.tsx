@@ -20,6 +20,8 @@ export function Footer() {
             <span className="font-display text-lg font-semibold">{common('name')}</span>
           </Link>
           <ul className="flex flex-wrap gap-x-6 gap-y-1">
+            <li><Link href="/wall" className={item}>{copy.wall}</Link></li>
+            <li><Link href="/app" className={item}>{copy.app}</Link></li>
             <li><Link href="/pricing" className={item}>{copy.pricing}</Link></li>
             <li><a href="mailto:support@genmojionline.com" className={item}>{copy.contact}</a></li>
             <li><Link href="/privacy-policy" className={item}>{t('links.privacy')}</Link></li>
