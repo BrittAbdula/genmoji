@@ -30,6 +30,7 @@ import { useTranslations } from 'next-intl';
 import { UnifiedGenmojiGenerator } from './unified-genmoji-generator';
 import { useLocale } from 'next-intl';
 import { useRouter } from 'next/navigation';
+import { resultPath } from '@/lib/url';
 import Image from "next/image";
 import Link from "next/link";
 import { API_BASE_URL, API_ENDPOINTS } from "@/lib/api-config";
@@ -477,7 +478,7 @@ export function EmojiDetailContainer({ emoji: initialEmoji }: EmojiDetailContain
     // 更新标题和信息栏数据
     document.title = t('meta.title', { prompt: selectedEmoji.prompt });
     const newUrl = new URL(window.location.href);
-    newUrl.pathname = `${locale === 'en' ? '' : `/${locale}`}/emoji/${selectedEmoji.slug}`;
+    newUrl.pathname = `${locale === 'en' ? '' : `/${locale}`}${resultPath(selectedEmoji.slug)}`;
     window.history.replaceState({}, '', newUrl.toString());
   };
 
@@ -745,7 +746,7 @@ export function EmojiDetailContainer({ emoji: initialEmoji }: EmojiDetailContain
                 initialPrompt={currentEmoji.prompt}
                 onGenerated={(newEmoji) => {
                   setShowRemixGenerator(false);
-                  router.push(`/emoji/${newEmoji.slug}`);
+                  router.push(`/${locale}${resultPath(newEmoji.slug)}`);
                 }}
               />
             </div>
@@ -888,12 +889,7 @@ export function EmojiDetailContainer({ emoji: initialEmoji }: EmojiDetailContain
             <div className="flex items-center justify-center gap-4 min-w-max w-full">
               <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                 <span className="uppercase whitespace-nowrap">STYLE</span>
-                <Link 
-                  href={`/styles/${encodeURIComponent(currentEmoji.model)}`}
-                  className="text-primary hover:text-primary hover:underline transition-colors"
-                >
-                  {currentEmoji.model}
-                </Link>
+                <span className="text-foreground">{currentEmoji.model}</span>
               </div>
               <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                 <span className="uppercase whitespace-nowrap">MAKER</span>
@@ -922,21 +918,11 @@ export function EmojiDetailContainer({ emoji: initialEmoji }: EmojiDetailContain
               <div className="flex items-center justify-center gap-4 min-w-max w-full">
                 <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                   <span className="uppercase whitespace-nowrap">CATEGORY</span>
-                  <Link 
-                    href={`/category/${encodeURIComponent(currentEmoji.category || '')}`}
-                    className="text-primary capitalize hover:text-primary hover:underline transition-colors"
-                  >
-                    {currentEmoji.category?.replace(/_/g, ' ')}
-                  </Link>
+                  <span className="text-foreground capitalize">{currentEmoji.category?.replace(/_/g, ' ')}</span>
                 </div>
                 <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                   <span className="uppercase whitespace-nowrap">COLOR</span>
-                  <Link 
-                    href={`/color/${encodeURIComponent(currentEmoji.primary_color || '')}`}
-                    className="text-primary capitalize hover:text-primary hover:underline transition-colors"
-                  >
-                    {currentEmoji.primary_color}
-                  </Link>
+                  <span className="text-foreground capitalize">{currentEmoji.primary_color}</span>
                 </div>
                 <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                   <span className="uppercase whitespace-nowrap">QUALITY</span>
@@ -1010,7 +996,7 @@ export function EmojiDetailContainer({ emoji: initialEmoji }: EmojiDetailContain
               onGenerated={(newEmoji) => {
                 // 直接跳转到新生成的 emoji 页面
                 setShowRemixGenerator(false);
-                router.push(`/emoji/${newEmoji.slug}`);
+                router.push(`/${locale}${resultPath(newEmoji.slug)}`);
               }}
             />
           </div>

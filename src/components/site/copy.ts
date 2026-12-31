@@ -6,7 +6,7 @@ export interface SiteCopy {
   app: string;
   tryIt: string;
   menu: string;
-  allPages: string;
+  maker: string;
   contact: string;
   credits: (left: number) => string;
   typedToday: (left: number) => string;
@@ -20,7 +20,7 @@ const en: SiteCopy = {
   app: 'The app',
   tryIt: 'Make my emoji',
   menu: 'Menu',
-  allPages: 'All pages',
+  maker: 'Genmoji maker',
   contact: 'Contact',
   credits: (left) => `${left} credits left this month`,
   typedToday: (left) => `${left} typed emoji left today`,
@@ -38,7 +38,7 @@ const zh: SiteCopy = {
   app: 'App',
   tryIt: '做我的表情',
   menu: '菜单',
-  allPages: '全部页面',
+  maker: 'Genmoji 制作',
   contact: '联系我们',
   credits: (left) => `本月还剩 ${left} 点`,
   typedToday: (left) => `今天还能打字生成 ${left} 个`,
@@ -56,7 +56,7 @@ const ja: SiteCopy = {
   app: 'アプリ',
   tryIt: '絵文字になる',
   menu: 'メニュー',
-  allPages: 'すべてのページ',
+  maker: 'Genmojiメーカー',
   contact: 'お問い合わせ',
   credits: (left) => `今月の残り ${left} クレジット`,
   typedToday: (left) => `今日はあと${left}個作れます`,
@@ -74,7 +74,7 @@ const fr: SiteCopy = {
   app: 'L’application',
   tryIt: 'Créer mon emoji',
   menu: 'Menu',
-  allPages: 'Toutes les pages',
+  maker: 'Créateur de Genmoji',
   contact: 'Contact',
   credits: (left) => `${left} crédits restants ce mois-ci`,
   typedToday: (left) => `${left} emojis décrits restants aujourd’hui`,

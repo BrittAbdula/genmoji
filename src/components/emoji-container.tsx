@@ -1,4 +1,5 @@
 import { Link } from '@/i18n/routing';
+import { resultPath } from '@/lib/url';
 import { Emoji } from '@/types/emoji';
 import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
@@ -136,7 +137,7 @@ const EmojiContainer = ({
   // Normal completed state - show image
   return (
     <Link 
-    href={`/emoji/${emoji.slug}/`}
+    href={resultPath(emoji.slug)}
     aria-label={altText}
     title={altText}
     className={cn(

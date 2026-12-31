@@ -8,6 +8,7 @@ import { useAuthStore } from "@/store/auth-store";
 import { API_BASE_URL, API_ENDPOINTS, getAuthHeaders } from "@/lib/api-config";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/routing";
+import { resultPath } from "@/lib/url";
 
 const ADMIN_EMAIL = "auroroa@gmail.com";
 
@@ -168,7 +169,7 @@ export default function AdminSubscriptionUserPage() {
             className="flex items-center gap-3 rounded-md border border-border/60 bg-card/50 px-3 py-2"
           >
             <Link
-              href={`/emoji/${emoji.slug}`}
+              href={resultPath(emoji.slug)}
               className="h-12 w-12 flex-shrink-0 rounded-md border border-border/60 bg-muted/30 p-1"
               title={emoji.prompt}
             >
@@ -187,7 +188,7 @@ export default function AdminSubscriptionUserPage() {
               </div>
             </div>
             <Link
-              href={`/emoji/${emoji.slug}`}
+              href={resultPath(emoji.slug)}
               className="text-xs text-primary hover:underline"
             >
               Open

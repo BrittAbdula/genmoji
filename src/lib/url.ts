@@ -13,3 +13,6 @@ export function withTrailingSlash(url: string): string {
 export function normalizeBaseUrl(url: string): string {
   return url.replace(/\/+$/, '');
 }
+
+/** Where a finished typed emoji lives. The old /emoji addresses redirect to the maker. */
+export const resultPath = (slug: string) => `/made/${slug}/`;

@@ -14,6 +14,7 @@ import dynamic from 'next/dynamic';
 import { X, Plus, ArrowUp, Globe, Crown, Info, Star, ChevronLeft, ChevronRight } from 'lucide-react';
 // confetti is now dynamically imported in triggerConfetti
 import { useRouter } from "next/navigation";
+import { resultPath } from "@/lib/url";
 import { useTranslations, useLocale } from 'next-intl';
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
@@ -573,7 +574,7 @@ export function UnifiedGenmojiGenerator({
           triggerConfetti();
           if (onGenerated) onGenerated(emoji);
           // eslint-disable-next-line @typescript-eslint/no-floating-promises
-          router.push(`/${locale}/emoji/${emoji.slug}/`);
+          router.push(`/${locale}${resultPath(emoji.slug)}`);
           return;
         }
 
@@ -607,7 +608,7 @@ export function UnifiedGenmojiGenerator({
               triggerConfetti();
               if (onGenerated) onGenerated(updatedEmoji);
               // eslint-disable-next-line @typescript-eslint/no-floating-promises
-              router.push(`/${locale}/emoji/${updatedEmoji.slug}/`);
+              router.push(`/${locale}${resultPath(updatedEmoji.slug)}`);
               setGenerating(false);
               return;
             }

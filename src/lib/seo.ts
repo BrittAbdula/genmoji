@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { routing } from '@/i18n/routing';
 import { siteConfig } from '@/lib/config';
-import type { Emoji } from '@/types/emoji';
 import { normalizeBaseUrl, normalizePath, withTrailingSlash } from '@/lib/url';
 
 const LOCALE_ALIASES: Record<string, string[]> = {
@@ -39,13 +38,6 @@ export function buildAlternates(path: string, locale: string) {
   });
 
   return { canonical, languages };
-}
-
-export function isIndexableEmoji(emoji?: Pick<Emoji, 'is_indexable' | 'slug' | 'quality_score'> | null): boolean {
-  if (!emoji) return false;
-  if (!emoji.is_indexable) return false;
-  if (emoji.slug && emoji.slug.includes('--')) return false;
-  return true;
 }
 
 export function buildOgImageUrl({

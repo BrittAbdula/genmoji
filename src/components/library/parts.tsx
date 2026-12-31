@@ -4,6 +4,7 @@ import { JsonLd } from '@/components/site/blocks';
 import { Link } from '@/i18n/routing';
 import { buildCanonicalUrl } from '@/lib/seo';
 import { smallPicture } from '@/lib/pictures';
+import { resultPath } from '@/lib/url';
 import { cn } from '@/lib/utils';
 import type { Emoji } from '@/types/emoji';
 import { getLibraryCopy } from './copy';
@@ -34,7 +35,7 @@ export function PageCrumbs({ locale, crumbs }: { locale: string; crumbs: Crumb[]
   );
 }
 
-/** Top of every library page. */
+/** Top of every maker page. */
 export function PageHead({ locale, crumbs, title, intro, art }: {
   locale: string;
   crumbs: Crumb[];
@@ -58,7 +59,7 @@ export function PageHead({ locale, crumbs, title, intro, art }: {
 
 export function EmojiTile({ emoji, eager }: { emoji: Emoji; eager?: boolean }) {
   return (
-    <Link href={`/emoji/${emoji.slug}`} className="group block rounded-[1.75rem] outline-none focus-visible:ring-[3px] focus-visible:ring-ring">
+    <Link href={resultPath(emoji.slug)} rel="nofollow" className="group block rounded-[1.75rem] outline-none focus-visible:ring-[3px] focus-visible:ring-ring">
       <span className="grid aspect-square place-items-center overflow-hidden rounded-[1.75rem] bg-brand-soft p-4 transition-colors group-hover:bg-brand-sky">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -77,32 +78,9 @@ export function EmojiTile({ emoji, eager }: { emoji: Emoji; eager?: boolean }) {
 
 export const tileGrid = 'grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 md:grid-cols-4 md:gap-x-4 lg:grid-cols-6';
 
-const TINTS = ['sun', 'rose', 'leaf', 'sky', 'lilac', 'peach'];
+export interface Card { href: string; name: string; art: ReactNode }
 
-export interface Card { href: string; name: string; note?: string; art: ReactNode }
-
-/** Big colorful doors into a group of pages. */
-export function Cards({ items, className }: { items: Card[]; className?: string }) {
-  return (
-    <ul className={cn('grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4', className)}>
-      {items.map((item, i) => (
-        <li key={item.href}>
-          <Link
-            href={item.href}
-            data-tint={TINTS[i % TINTS.length]}
-            className="tinted group flex h-full flex-col rounded-[2rem] p-5 text-ink outline-none transition-transform duration-200 hover:-translate-y-1 focus-visible:ring-[3px] focus-visible:ring-ring motion-reduce:transform-none md:p-6"
-          >
-            <span className="grid h-24 place-items-center text-[4rem] leading-none transition-transform duration-300 ease-out group-hover:-rotate-6 group-hover:scale-110 motion-reduce:transform-none md:h-36 md:text-[6rem]">{item.art}</span>
-            <span className="mt-4 font-display text-xl font-semibold leading-tight md:text-2xl">{item.name}</span>
-            {item.note && <span className="mt-1 text-sm">{item.note}</span>}
-          </Link>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/** Small doors, for long lists and for "the others". */
+/** Small doors to a few related pages. */
 export function Pills({ items, current }: { items: Card[]; current?: string }) {
   return (
     <ul className="flex flex-wrap gap-2.5">

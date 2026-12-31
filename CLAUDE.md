@@ -52,11 +52,7 @@ This is a Next.js 15 internationalized (i18n) emoji generation platform that cre
 ```
 /[locale]/                    # Internationalized routes
 ├── (legal)/                  # Legal pages (terms, privacy, refund)
-├── emoji/[slug]/             # Individual emoji pages
-├── category/[slug]/          # Category browsing
-├── color/[slug]/             # Color-based browsing
-├── model/[slug]/             # Model-based browsing
-├── gallery/                  # Gallery view
+├── made/[slug]/             # One finished typed emoji (noindex)
 ├── my-emojis/               # User's generated emojis
 ├── genmoji-maker/           # Main generation tool
 ├── sticker-maker/           # Sticker variant
@@ -77,8 +73,12 @@ This is a Next.js 15 internationalized (i18n) emoji generation platform that cre
 
 **Emoji Display:**
 - `emoji-container.tsx` - Individual emoji display with actions
-- `emoji-grid.tsx` - Grid layouts for listings
-- `emoji-variations.tsx` - Related emoji suggestions
+
+### Retired pages
+
+`/emoji`, `/gallery`, `/category`, `/color`, `/styles`, `/model`, `/prompts` and `/explore` were removed on 2026-12-31.
+Cloudflare Single Redirects on the zone send them to `/genmoji-maker` (`/en/emoji/<slug>`, which the Chrome extension opens, goes to `/made/<slug>`).
+Do not add these paths to `robots.txt`: search engines have to see the redirects.
 
 ### Environment Configuration
 

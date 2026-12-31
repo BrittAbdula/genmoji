@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
-import { ArrowRight } from 'lucide-react';
 import { setRequestLocale } from 'next-intl/server';
 import { Band } from '@/components/site/blocks';
-import { Link } from '@/i18n/routing';
 import { tryPictures } from '@/lib/pictures';
 import { pageMetadata } from '@/lib/seo';
 import { getLibraryCopy, type Maker } from './copy';
 import { MakerForm, MakerSteps } from './maker';
-import { EmojiTile, LibraryHeading, PageHead, tileGrid } from './parts';
+import { EmojiTile, LibraryHeading, PageHead, Pills, tileGrid } from './parts';
+
+const ART: Record<Maker, string> = { genmoji: '✨', sticker: '🏷️', mascot: '🐻' };
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ prompt?: string | string[] }> };
 
@@ -30,14 +30,11 @@ export function makerPage(maker: Maker) {
     const pictures = await tryPictures({ model: maker }, locale, 'quality', 24);
     return (
       <main>
-        <PageHead locale={locale} crumbs={[{ name: copy.pages.explore.name, path: '/explore' }, { name: page.name, path }]} title={page.title} intro={page.intro} />
+        <PageHead locale={locale} crumbs={[{ name: page.name, path }]} title={page.title} intro={page.intro} />
         <MakerForm copy={copy} model={maker} path={path} prompt={typeof prompt === 'string' ? prompt.slice(0, 200) : undefined} />
         {!!pictures?.emojis.length && (
           <Band inner="pb-14 pt-4 md:pb-20">
-            <div className="mb-6 flex items-end justify-between gap-4">
-              <LibraryHeading>{copy.recent}</LibraryHeading>
-              <Link href={`/model/${maker}`} className="flex shrink-0 items-center gap-1.5 rounded pb-1 font-semibold underline-offset-4 hover:underline">{copy.seeAll}<ArrowRight className="size-4" aria-hidden /></Link>
-            </div>
+            <LibraryHeading className="mb-6">{copy.recent}</LibraryHeading>
             <ul className={tileGrid}>{pictures.emojis.slice(0, 12).map((emoji) => <li key={emoji.slug}><EmojiTile emoji={emoji} /></li>)}</ul>
           </Band>
         )}
@@ -46,6 +43,10 @@ export function makerPage(maker: Maker) {
           {page.points.map((point) => (
             <div key={point.title}><h2 className="font-display text-2xl font-semibold">{point.title}</h2><p className="mt-2 text-pretty text-lg">{point.body}</p></div>
           ))}
+        </Band>
+        <Band inner="pb-14 md:pb-20">
+          <LibraryHeading className="mb-6">{copy.makersTitle}</LibraryHeading>
+          <Pills current={path} items={(Object.keys(ART) as Maker[]).map((id) => ({ href: `/${id}-maker`, name: copy.makers[id].name, art: ART[id] }))} />
         </Band>
       </main>
     );

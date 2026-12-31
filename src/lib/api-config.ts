@@ -8,9 +8,7 @@ export const API_ENDPOINTS = {
   // Emoji 相关
   EMOJI_BY_SLUG: (slug: string) => `/genmoji/by-slug/${slug}`,
   EMOJI_LIST: '/genmoji/list',
-  EMOJI_RELATED: (slug: string) => `/genmoji/related/${slug}`,
   EMOJI_BY_BASE_SLUG: (baseSlug: string) => `/genmoji/by-base-slug/${baseSlug}`,
-  EMOJI_GROUPS: '/genmoji/groups',
   EMOJI_GENERATE: '/genmoji/generate',
   
   // 操作相关
@@ -24,8 +22,6 @@ export const API_ENDPOINTS = {
   AUTH_LOGOUT: '/auth/logout',
   
   // 上传相关
-  UPLOAD_IMAGE: '/upload/image',
-  UPLOAD_IMAGE_BY_URL: '/upload/image-by-url',
   UPLOAD_STREAM_PROXY: '/upload/stream-proxy',
   
   // 订阅相关

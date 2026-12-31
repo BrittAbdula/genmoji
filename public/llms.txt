@@ -18,15 +18,6 @@
 - [Sticker maker](https://genmojionline.com/sticker-maker/)
 - [Mascot maker](https://genmojionline.com/mascot-maker/)
 
-## Browse
-
-- [Explore everything](https://genmojionline.com/explore/)
-- [Categories](https://genmojionline.com/category/)
-- [Colors](https://genmojionline.com/color/)
-- [Styles](https://genmojionline.com/styles/)
-- [Prompts that worked](https://genmojionline.com/prompts/)
-- [Gallery](https://genmojionline.com/gallery/)
-
 ## Languages
 
 - [日本語](https://genmojionline.com/ja/)

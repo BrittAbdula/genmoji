@@ -11,6 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Heart, ArrowLeft, Check, CheckSquare, Trash2, X } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import { useRouter } from "next/navigation";
+import { resultPath } from "@/lib/url";
 import { API_BASE_URL, API_ENDPOINTS, getAuthHeaders } from '@/lib/api-config';
 import { cn } from "@/lib/utils";
 
@@ -258,7 +259,7 @@ export default function MyEmojisPage() {
 
     if (isIncomplete) {
       return (
-        <Link href={`/emoji/${emoji.slug}`} className="block">
+        <Link href={resultPath(emoji.slug)} className="block">
           <EmojiContainer emoji={emoji} size="md" />
         </Link>
       );

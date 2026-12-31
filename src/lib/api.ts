@@ -124,23 +124,6 @@ export async function getEmojis(
   return (emojiResponse.emojis || []).map(withoutIp);
 }
 
-// 3. 获取相关表情
-export async function getRelatedEmojis(slug: string, locale: string): Promise<Emoji[]> {
-  const baseUrl = getApiUrl(API_ENDPOINTS.EMOJI_RELATED(slug), locale);
-  const url = `${baseUrl}&limit=18`;
-
-  const res = await fetch(url, {
-    next: { revalidate: 120 }
-  });
-
-  if (!res.ok) {
-    throw new Error('Failed to fetch related emojis');
-  }
-
-  const emojiResponse = await res.json() as EmojiResponse;
-  return (emojiResponse.emojis || []).map(withoutIp);
-}
-
 // 4. 点赞表情
 export async function toggleLike(slug: string, locale: string): Promise<{ success: boolean; data?: { liked: boolean } }> {
   const url = `${API_BASE_URL}${API_ENDPOINTS.ACTION_LIKE(slug)}`;
@@ -249,40 +232,6 @@ export async function getEmojisByBaseSlug(
 
   const emojiResponse = await res.json() as EmojiResponse;
   return (emojiResponse.emojis || []).map(withoutIp);
-}
-
-// 8. 获取分组数据（模型、分类、颜色）
-export async function getEmojiGroups(locale: string): Promise<{
-  models: { name: string; translated_name: string; count?: number }[];
-  categories: { name: string; translated_name: string; count?: number }[];
-  colors: { name: string; translated_name: string; count?: number }[];
-}> {
-  const url = getApiUrl(API_ENDPOINTS.EMOJI_GROUPS, locale);
-
-  const res = await fetch(url, {
-    next: { revalidate: 86400 } // 缓存24小时
-  });
-
-  if (!res.ok) {
-    throw new Error('Failed to fetch emoji groups');
-  }
-
-  const response = await res.json() as {
-    success: boolean;
-    error?: string;
-    data?: {
-      models: { name: string; translated_name: string; count?: number }[];
-      categories: { name: string; translated_name: string; count?: number }[];
-      colors: { name: string; translated_name: string; count?: number }[];
-    }
-  };
-  // console.log("API Request URL:", response.data);
-
-  if (!response.success) {
-    throw new Error(response.error || 'Failed to fetch emoji groups');
-  }
-
-  return response.data || { models: [], categories: [], colors: [] };
 }
 
 // 8. 上传图片

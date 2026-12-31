@@ -7,13 +7,13 @@ import { Button } from '@/components/ui/button';
 import { Link, usePathname } from '@/i18n/routing';
 import { getSiteCopy } from './copy';
 
-const LIBRARY = /^\/(explore|gallery|category|color|model|styles|prompts|emoji|genmoji-maker|sticker-maker|mascot-maker)(\/|$)/;
+const TYPED = /^\/(made|genmoji-maker|sticker-maker|mascot-maker)(\/|$)/;
 
-/** People reach the older pages from search. Each of them ends by showing what the site does now. */
+/** People reach the typed-emoji pages from search. Each of them ends by showing what the site does now. */
 export function Outro() {
   const locale = useLocale();
   const pathname = usePathname();
-  if (!LIBRARY.test(pathname)) return null;
+  if (!TYPED.test(pathname)) return null;
   const copy = getSiteCopy(locale);
   const home = getHomeCopy(locale);
 

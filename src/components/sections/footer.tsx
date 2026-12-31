@@ -22,13 +22,12 @@ export function Footer() {
           <ul className="flex flex-wrap gap-x-6 gap-y-1">
             <li><Link href="/wall" className={item}>{copy.wall}</Link></li>
             <li><Link href="/app" className={item}>{copy.app}</Link></li>
+            <li><Link href="/genmoji-maker" className={item}>{copy.maker}</Link></li>
             <li><Link href="/pricing" className={item}>{copy.pricing}</Link></li>
             <li><a href="mailto:support@genmojionline.com" className={item}>{copy.contact}</a></li>
             <li><Link href="/privacy-policy" className={item}>{t('links.privacy')}</Link></li>
             <li><Link href="/terms-of-service" className={item}>{t('links.terms')}</Link></li>
             <li><Link href="/refund-policy" className={item}>{t('links.refund')}</Link></li>
-            {/* The one way from here into the older pages, for search engines and the curious. */}
-            <li><Link href="/explore" className={item}>{copy.allPages}</Link></li>
           </ul>
         </div>
         <div className="mt-5 flex items-center justify-between gap-4 text-sm">
