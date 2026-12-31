@@ -13,7 +13,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { deleteWall, forgetWall, getWall, takeOff } from '@/components/wall/api';
 import { Link } from '@/i18n/routing';
 import { BACKGROUNDS, tintColor, TINTS, useBackground, useTint } from '@/lib/background';
-import { describePlace, listPlaces, type Place } from '@/lib/places';
+import { describePlace, listPlaces, pathOf, type Place } from '@/lib/places';
 import { cn } from '@/lib/utils';
 import { getMineCopy } from './copy';
 import { NewFace } from './new-face';
@@ -53,14 +53,16 @@ export function SettingsPage() {
   const [isAsking, setIsAsking] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [onWall, setOnWall] = useState<Place | null>(null);
   const [hasAnything, setHasAnything] = useState(false);
   useTint(isChoosing ? 'rose' : 'sky');
 
-  const board = boards?.find((b) => b.code === current) ?? boards?.[0];
+  const board = boards?.find((b) => b.code === current) ?? boards?.find((b) => b.me?.face) ?? boards?.[0];
 
   const reload = async () => {
     await describeBoards();
     setBoards(listPlaces('board').filter((b) => b.me));
+    setOnWall(listPlaces('wall').find((w) => w.face) ?? null);
     setHasAnything(listPlaces().length > 0);
   };
   useEffect(() => { void reload(); }, []);
@@ -98,6 +100,8 @@ export function SettingsPage() {
 
   const photoId = `${id}-photo`;
   const face = board?.me?.face;
+  // Somebody who has only been on a wall: their costume is the only face there is.
+  const wall = face ? null : onWall;
 
   return (
     <main className="tinted min-h-[calc(100dvh-3.75rem)] text-ink transition-colors duration-500">
@@ -140,13 +144,17 @@ export function SettingsPage() {
               <span className="block size-[6.5rem] shrink-0 overflow-hidden rounded-full bg-background/60">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 {face && <img src={imageUrl(face)} alt="" className="size-full object-cover" />}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {wall?.face && <img src={imageUrl(wall.face.replace('.png', '.webp'))} alt="" className="size-full object-cover object-[50%_10%]" />}
               </span>
               <div className="min-w-0">
-                <h1 className="truncate font-display text-[2.2rem] font-semibold leading-tight">{board?.me?.name ?? (boards ? copy.noFace : '\u00a0')}</h1>
+                <h1 className="truncate font-display text-[2.2rem] font-semibold leading-tight">{board?.me?.name ?? wall?.me?.name ?? (boards ? copy.noFace : '\u00a0')}</h1>
                 {board && face ? (
                   <label htmlFor={photoId} className={cn('mt-1.5 inline-flex h-12 cursor-pointer items-center gap-2 rounded-full bg-ink pl-4 pr-5 text-lg font-bold text-paper', isSending && 'pointer-events-none opacity-60')}>
                     {isSending ? <LoaderCircle className="size-5 animate-spin" aria-hidden /> : <Camera className="size-5" aria-hidden />}{isSending ? copy.sending : copy.retake}
                   </label>
+                ) : wall ? (
+                  <Link href={pathOf(wall)} className="mt-1.5 inline-flex h-12 items-center rounded-full bg-ink px-5 text-lg font-bold text-paper outline-none focus-visible:ring-[3px] focus-visible:ring-ring">{getPlacesCopy(locale).seeWall}</Link>
                 ) : boards && !board && <p className="text-pretty leading-snug">{copy.noFaceNote}</p>}
               </div>
             </div>
