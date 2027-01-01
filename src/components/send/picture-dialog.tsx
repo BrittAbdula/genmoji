@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from 'react';
 import { useLocale } from 'next-intl';
 import { Copy, Download, Send, SmilePlus, type LucideIcon } from 'lucide-react';
-import { MovingPicture } from '@/components/duo/moving-picture';
+import { MovingPicture } from './moving-picture';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import {

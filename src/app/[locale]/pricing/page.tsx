@@ -54,7 +54,6 @@ export default async function PricingPage({ params }: Props) {
         <div>
           <Heading>{copy.mix.title}</Heading>
           <p className="mt-4 max-w-[28em] text-pretty text-lg">{copy.mix.body}</p>
-          <p className="mt-3 max-w-[28em] text-pretty text-lg">{copy.mix.typed}</p>
         </div>
         <CreditMix />
       </Band>

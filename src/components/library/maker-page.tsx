@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import { Band } from '@/components/site/blocks';
-import { tryPictures } from '@/lib/pictures';
 import { pageMetadata } from '@/lib/seo';
 import { getLibraryCopy, type Maker } from './copy';
 import { MakerForm, MakerSteps } from './maker';
-import { EmojiTile, LibraryHeading, PageHead, Pills, tileGrid } from './parts';
+import { LibraryHeading, PageHead, Pills } from './parts';
+import { Recent } from './recent';
 
 const ART: Record<Maker, string> = { genmoji: '✨', sticker: '🏷️', mascot: '🐻' };
 
@@ -27,17 +27,11 @@ export function makerPage(maker: Maker) {
     const { prompt } = await searchParams;
     const copy = getLibraryCopy(locale);
     const page = copy.makers[maker];
-    const pictures = await tryPictures({ model: maker }, locale, 'quality', 24);
     return (
       <main>
         <PageHead locale={locale} crumbs={[{ name: page.name, path }]} title={page.title} intro={page.intro} />
         <MakerForm copy={copy} model={maker} path={path} prompt={typeof prompt === 'string' ? prompt.slice(0, 200) : undefined} />
-        {!!pictures?.emojis.length && (
-          <Band inner="pb-14 pt-4 md:pb-20">
-            <LibraryHeading className="mb-6">{copy.recent}</LibraryHeading>
-            <ul className={tileGrid}>{pictures.emojis.slice(0, 12).map((emoji) => <li key={emoji.slug}><EmojiTile emoji={emoji} /></li>)}</ul>
-          </Band>
-        )}
+        <Recent locale={locale} model={maker} count={12} />
         <MakerSteps copy={copy} />
         <Band inner="grid gap-8 py-12 md:grid-cols-3 md:py-16">
           {page.points.map((point) => (

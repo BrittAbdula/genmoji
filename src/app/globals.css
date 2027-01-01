@@ -129,22 +129,6 @@
   }
 }
 
-/* Header and playground share the color of the emoji on stage. Without one it is the brand sky. */
-.tinted {
-  background-color: hsl(var(--tint, var(--sky)));
-  transition: background-color 0.6s ease;
-}
-[data-tint="sky"] { --tint: var(--tint-sky); }
-[data-tint="sun"] { --tint: var(--tint-sun); }
-[data-tint="rose"] { --tint: var(--tint-rose); }
-[data-tint="leaf"] { --tint: var(--tint-leaf); }
-[data-tint="lilac"] { --tint: var(--tint-lilac); }
-[data-tint="peach"] { --tint: var(--tint-peach); }
-[data-tint="white"] { --tint: var(--background); }
-/* The color of a page before its scripts have started. */
-html:not([data-tint]):has([data-page-tint="sun"]) { --tint: var(--tint-sun); }
-html:not([data-tint]):has([data-page-tint="lilac"]) { --tint: var(--tint-lilac); }
-
 /* The two heads in the logo take turns bobbing: once when the page opens, and while pointed at. */
 @media (prefers-reduced-motion: no-preference) {
   .logo-left,

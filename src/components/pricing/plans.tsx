@@ -4,9 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { Check, LoaderCircle } from 'lucide-react';
 import { useLocale } from 'next-intl';
-import { getHomeCopy } from '@/components/home/copy';
-import { Scene } from '@/components/home/scene';
 import { LoginDialog } from '@/components/login-dialog';
+import { StylePicture } from '@/components/site/style-picture';
 import { Button } from '@/components/ui/button';
 import { usePlan } from '@/hooks/use-plan';
 import { Link } from '@/i18n/routing';
@@ -21,7 +20,6 @@ type Cycle = 'monthly' | 'yearly';
 export function Plans() {
   const locale = useLocale();
   const copy = getPricingCopy(locale);
-  const home = getHomeCopy(locale);
   const { isLoggedIn, isPro, token } = usePlan();
   const [cycle, setCycle] = useState<Cycle>('yearly');
   const [askLogin, setAskLogin] = useState(false);
@@ -91,7 +89,7 @@ export function Plans() {
         </section>
 
         <section className="relative flex flex-col overflow-hidden rounded-[2.25rem] bg-brand-sun p-6 text-coal md:p-9">
-          <Scene name="crown" alt={home.pairAlt(home.names.crown)} eager className="absolute right-1 top-2 size-36 md:hidden lg:right-6 lg:top-4 lg:block lg:size-56" />
+          <StylePicture name="genmoji" eager className="absolute right-4 top-4 size-28 md:hidden lg:right-8 lg:top-7 lg:block lg:size-44" />
           <h2 className="font-display text-2xl font-semibold">{copy.pro.name}</h2>
           <p className="mt-3 flex items-baseline gap-2">
             <span className="inline-flex overflow-hidden font-display text-[3.4rem] font-semibold leading-none tabular-nums">
@@ -132,35 +130,35 @@ function Features({ items }: { items: string[] }) {
   );
 }
 
-/** Slide to split the month's credits between GIFs and stills. */
+/** Slide to split the month's credits between stickers and other emoji. */
 export function CreditMix() {
-  const locale = useLocale();
-  const copy = getPricingCopy(locale).mix;
-  const max = PRO.credits / PRO.cost.gif;
-  const [gifs, setGifs] = useState(30);
-  const stills = (PRO.credits - gifs * PRO.cost.gif) / PRO.cost.still;
+  const copy = getPricingCopy(useLocale()).mix;
+  const max = PRO.credits / PRO.cost.sticker;
+  const [stickers, setStickers] = useState(150);
+  const emoji = (PRO.credits - stickers * PRO.cost.sticker) / PRO.cost.emoji;
 
   return (
     <div className="rounded-[2.25rem] bg-brand-soft p-6 md:p-10">
       <div className="grid grid-cols-2 gap-6">
         <p className="min-w-0">
-          <span className="block font-display text-[4rem] font-semibold leading-none tabular-nums md:text-[6rem]">{gifs}</span>
-          <span className="mt-2 block text-lg leading-tight">{copy.gifs}</span>
+          <span className="block font-display text-[3.4rem] font-semibold leading-none tabular-nums md:text-[6rem]">{stickers}</span>
+          <span className="mt-2 block text-lg leading-tight">{copy.stickers}</span>
         </p>
         <p className="min-w-0 text-right">
-          <span className="block font-display text-[4rem] font-semibold leading-none tabular-nums md:text-[6rem]">{stills}</span>
-          <span className="mt-2 block text-lg leading-tight">{copy.stills}</span>
+          <span className="block font-display text-[3.4rem] font-semibold leading-none tabular-nums md:text-[6rem]">{emoji}</span>
+          <span className="mt-2 block text-lg leading-tight">{copy.emoji}</span>
         </p>
       </div>
       <input
         type="range"
         min={0}
         max={max}
-        value={gifs}
+        step={10}
+        value={stickers}
         aria-label={copy.slider}
-        onChange={(e) => setGifs(Number(e.target.value))}
+        onChange={(e) => setStickers(Number(e.target.value))}
         className="chunky-slider mt-8 w-full"
-        style={{ '--fill': `${(gifs / max) * 100}%` } as React.CSSProperties}
+        style={{ '--fill': `${(stickers / max) * 100}%` } as React.CSSProperties}
       />
     </div>
   );

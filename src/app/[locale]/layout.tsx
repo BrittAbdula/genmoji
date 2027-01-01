@@ -9,7 +9,6 @@ import "../globals.css";
 import { GoogleAnalytics, GoogleTagManager } from '@next/third-parties/google'
 import { Header } from "@/components/sections/header";
 import { Footer } from "@/components/sections/footer";
-import { Outro } from "@/components/site/outro";
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
@@ -86,7 +85,6 @@ export default async function LocaleLayout(props: Props) {
             <AuthHydration>
               <Header />
               {children}
-              <Outro />
               <Footer />
               <LanguagePromptDialog />
               <TailwindIndicator />

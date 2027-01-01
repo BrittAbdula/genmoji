@@ -1,8 +1,7 @@
 import { setRequestLocale } from 'next-intl/server';
-import { getHomeCopy } from '@/components/home/copy';
-import { Scene } from '@/components/home/scene';
 import { getPricingCopy } from '@/components/pricing/copy';
 import { Band } from '@/components/site/blocks';
+import { StylePicture } from '@/components/site/style-picture';
 import { Button } from '@/components/ui/button';
 import { Link } from '@/i18n/routing';
 
@@ -17,11 +16,10 @@ export default async function CheckoutLeftPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   const copy = getPricingCopy(locale);
-  const home = getHomeCopy(locale);
   return (
     <main>
       <Band className="bg-brand-sky text-ink" inner="flex min-h-[75vh] flex-col items-center justify-center gap-5 py-12 text-center">
-        <Scene name="cat" alt={home.pairAlt(home.names.cat)} eager className="size-60 md:size-72" />
+        <StylePicture name="claymation" eager className="size-52 md:size-64" />
         <h1 className="font-display text-[2.4rem] font-semibold leading-tight md:text-[3.8rem]">{copy.cancelled.title}</h1>
         <p className="max-w-[28em] text-pretty text-lg md:text-xl">{copy.cancelled.body}</p>
         <div className="flex flex-wrap justify-center gap-3">

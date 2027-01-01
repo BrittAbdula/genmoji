@@ -292,7 +292,7 @@
     },
     "privacyPolicy": {
       "title": "Privacy Policy",
-      "effectiveDate": "Effective Date: December 30, 2026",
+      "effectiveDate": "Effective Date: January 1, 2027",
       "introduction": "Genmoji Online (\"we\", \"our\", \"us\") is committed to protecting your privacy. This Privacy Policy explains how we collect, use, and disclose information when you use our service.",
       "informationWeCollect": {
         "title": "1. Information We Collect",
@@ -302,8 +302,7 @@
           "Usage data (genmojis created, prompts used)",
           "Device information (IP address, browser type)",
           "Analytics data through Google Analytics",
-          "Drawings made from your selfies and the names you type in. The selfies go to a third-party image service to be drawn, are deleted there after 24 hours and are not kept by us",
-          "Your e-mail address and the kind of phone you have, if you join the waiting list for the app"
+          "Boards, group walls and the waiting list for the app moved to cmere.app in January 2027. The privacy policy there applies to them"
         ]
       },
       "howWeUse": {
@@ -313,9 +312,7 @@
           "Provide and improve our services",
           "Analyze usage patterns",
           "Communicate with users",
-          "Ensure service security",
-          "Show your drawings to the people you share a link with. Anyone who has the link to a group wall can see the drawings on it",
-          "Write to you once when the app for your phone is ready, if you are on the waiting list"
+          "Ensure service security"
         ]
       },
       "dataSharing": {
@@ -333,7 +330,7 @@
       },
       "yourRights": {
         "title": "5. Your Rights",
-        "description": "You have the right to access, correct, or delete your personal information. Contact us at support@genmojionline.com to exercise these rights. You can delete your drawings and pictures yourself at any time under Settings. To be taken off the waiting list for the app, write to the same address."
+        "description": "You have the right to access, correct, or delete your personal information. Contact us at support@genmojionline.com to exercise these rights. Boards and group walls can be deleted on cmere.app. If you want a copy that is still here deleted as well, write to the same address."
       },
       "changes": {
         "title": "6. Changes to This Policy",

@@ -1,22 +1,23 @@
 # Genmoji Online
 
-> A free online emoji maker. Add a selfie, tap one of 30 emoji and become it. Invite a friend and both of you appear together in a looping GIF. It runs in the browser on any device, with no app and no sign-up. You can also describe any emoji in words and get it drawn.
+> A free AI genmoji generator. Describe any emoji in words or start from a photo, choose one of 16 drawing styles, and download the picture. It runs in the browser on any device, with no app.
 
 ## What it does
 
-- Photo to emoji: one selfie becomes a 3D character that can turn into any of 30 emoji. Alone you get a still picture; with a friend each emoji becomes a GIF of the two of you.
-- Text to emoji: describe an idea, choose one of 16 drawing styles, download the picture. Needs a free account, 3 a day.
-- Free: 6 pictures or GIFs on each board, no account. One of them is kept for a GIF of the two people together.
-- Pro: $5.99 a month or $45.99 a year for 1,000 credits a month. A GIF takes 20 credits, a still picture 10, a typed emoji 1. Typed emoji can be private.
+- Text to emoji: describe an idea in a few words and get it drawn in seconds.
+- Photo to emoji: add a picture of a pet, a person or a thing and it is drawn as an emoji.
+- 16 styles: classic genmoji, sticker, clay, pixels, plushie, origami and more.
+- Free: 3 a day with a free account, no watermark.
+- Pro: $5.99 a month or $45.99 a year for 1,000 credits a month. An emoji takes 1 credit, a sticker 2. Emoji can be private.
 - Genmoji Online is not made by Apple. Apple's own Genmoji needs an iPhone 15 Pro or newer; this site only needs a browser.
 
 ## Main pages
 
-- [Home: turn yourself into an emoji](https://genmojionline.com/)
-- [Pricing](https://genmojionline.com/pricing/)
-- [Genmoji maker: type any emoji](https://genmojionline.com/genmoji-maker/)
+- [Home: free AI genmoji generator](https://genmojionline.com/)
+- [Genmoji maker](https://genmojionline.com/genmoji-maker/)
 - [Sticker maker](https://genmojionline.com/sticker-maker/)
 - [Mascot maker](https://genmojionline.com/mascot-maker/)
+- [Pricing](https://genmojionline.com/pricing/)
 
 ## Languages
 

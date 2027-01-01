@@ -1,6 +1,6 @@
 export const siteConfig = {
   name: "Genmoji Online",
-  description: "Turn yourself and your friends into emoji. Add a selfie, tap an emoji and become it, or describe any emoji in words. Free, in your browser.",
+  description: "Create custom emoji from text or photos in seconds. Free, in your browser.",
   url: process.env.NEXT_PUBLIC_APP_URL || "https://genmojionline.com",
 
   // SEO & Sharing
@@ -11,7 +11,7 @@ export const siteConfig = {
     openGraph: {
       locale: "en_US",
       siteName: "Genmoji Online",
-      images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Two friends turned into emoji" }],
+      images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Emoji made from a few words: a capybara in sunglasses, a dog in a hat and a plush bear" }],
     },
     twitter: {
       handle: "@genmojionline",

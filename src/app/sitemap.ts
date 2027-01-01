@@ -3,7 +3,7 @@ import { routing } from '@/i18n/routing';
 import { buildCanonicalUrl } from '@/lib/seo';
 
 const PAGES = [
-  '', 'wall', 'app', 'pricing', 'genmoji-maker', 'sticker-maker', 'mascot-maker',
+  '', 'pricing', 'genmoji-maker', 'sticker-maker', 'mascot-maker',
   'privacy-policy', 'terms-of-service', 'refund-policy',
 ];
 
